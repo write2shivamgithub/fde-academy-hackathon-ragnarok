@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+pypdf
+rank-bm25
+openai
+openpyxl
+pymupdf
+pillow
+pytesseract
+cryptography

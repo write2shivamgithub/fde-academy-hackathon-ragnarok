@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314a085'/%3E%3Cpath d='M16 6l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V9z' fill='none' stroke='white' stroke-width='2.4'/%3E%3C/svg%3E">
+<title>LaneSure Claims Desk Assistant</title>
+<style>
+  :root {
+    --navy: #0f1f3d; --navy-2: #182c52; --ink: #1c2434; --muted: #667085; --line: #e4e7ec;
+    --bg: #f4f6fa; --card: #ffffff; --accent: #0e9f8e; --accent-2: #0b7f72; --accent-soft: #e3f6f3;
+    --warn: #b54708; --warn-soft: #fff4e5; --red: #b42318; --red-soft: #fef0ef; --blue-soft: #eaf1ff; --blue: #2f5bd3;
+    --radius: 14px; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 16px rgba(16,24,40,.06);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: var(--bg); display: flex; flex-direction: column; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  /* Header */
+  header { background: linear-gradient(120deg, var(--navy), var(--navy-2)); color: #fff; padding: 14px 24px; display: flex; align-items: center; gap: 14px; flex-shrink: 0; }
+  .logo { width: 38px; height: 38px; border-radius: 10px; background: var(--accent); display: grid; place-items: center; flex-shrink: 0; }
+  .logo svg { width: 22px; height: 22px; }
+  .brand h1 { font-size: 17px; margin: 0; font-weight: 650; letter-spacing: .2px; }
+  .brand p { margin: 2px 0 0; font-size: 12.5px; color: #b9c4dc; }
+  .status { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 12.5px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #98a2b3; flex-shrink: 0; }
+  .dot.ok { background: #32d583; box-shadow: 0 0 0 3px rgba(50,213,131,.25); }
+  .dot.warn { background: #fdb022; }
+  .dot.bad { background: #f97066; }
+  .header-link { color: #b9c4dc; font-size: 12.5px; text-decoration: none; border-bottom: 1px dotted #b9c4dc; }
+
+  /* Layout */
+  .layout { flex: 1; display: grid; grid-template-columns: 300px 1fr; min-height: 0; }
+  aside { background: var(--card); border-right: 1px solid var(--line); padding: 20px; overflow-y: auto; }
+  main { display: flex; flex-direction: column; min-height: 0; position: relative; }
+
+  .section-title { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .7px; color: var(--muted); margin: 0 0 10px; }
+  .section + .section { margin-top: 24px; }
+
+  .roles { display: grid; gap: 8px; }
+  .role { display: flex; gap: 10px; align-items: center; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; transition: border-color .15s, background .15s; }
+  .role:hover { border-color: #c5ccd8; }
+  .role.active { border-color: var(--accent); background: var(--accent-soft); }
+  .role .ico { width: 32px; height: 32px; border-radius: 8px; background: #f2f4f7; display: grid; place-items: center; font-size: 16px; flex-shrink: 0; }
+  .role.active .ico { background: #fff; }
+  .role b { display: block; font-size: 13.5px; font-weight: 600; }
+  .role span { font-size: 12px; color: var(--muted); }
+
+  label.field { display: block; font-size: 12.5px; color: var(--muted); margin-top: 12px; }
+  label.field input { display: block; width: 100%; margin-top: 5px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; background: #fff; outline: none; text-transform: uppercase; }
+  label.field input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  label.field input.invalid { border-color: var(--red); box-shadow: 0 0 0 3px var(--red-soft); }
+  .field-error { color: var(--red); font-size: 12px; margin-top: 5px; }
+
+  .examples { display: grid; gap: 6px; }
+  .example { text-align: left; padding: 9px 11px; font-size: 13px; line-height: 1.35; border-radius: 9px; border: 1px solid transparent; background: #f7f8fb; cursor: pointer; }
+  .example:hover { border-color: var(--line); background: #fff; }
+
+  .convo { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--muted); }
+  .btn-ghost { border: 1px solid var(--line); background: #fff; border-radius: 8px; padding: 6px 10px; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+  .btn-ghost:hover { border-color: #c5ccd8; }
+
+  /* Chat */
+  .thread { flex: 1; overflow-y: auto; padding: 28px 32px 12px; }
+  .inner { max-width: 860px; margin: 0 auto; }
+  .welcome { text-align: center; padding: 48px 16px 24px; color: var(--muted); }
+  .welcome .big { width: 56px; height: 56px; margin: 0 auto 14px; border-radius: 16px; background: var(--accent-soft); display: grid; place-items: center; }
+  .welcome h2 { color: var(--ink); font-size: 22px; margin: 0 0 8px; }
+  .welcome p { margin: 0 auto; max-width: 520px; line-height: 1.55; font-size: 14px; }
+  .pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
+  .pill { font-size: 12.5px; padding: 6px 11px; border-radius: 999px; background: #fff; border: 1px solid var(--line); color: var(--ink); }
+
+  .notice { display: flex; align-items: center; gap: 8px; justify-content: center; font-size: 12.5px; color: var(--muted); margin: 0 0 20px; }
+  .notice::before, .notice::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+  .notice b { color: var(--ink); font-weight: 600; }
+
+  .msg { display: flex; gap: 12px; margin: 0 0 20px; }
+  .msg.user { justify-content: flex-end; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .bubble-user { max-width: 75%; background: var(--navy); color: #fff; padding: 11px 15px; border-radius: 16px 16px 4px 16px; line-height: 1.5; font-size: 14.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .who { font-size: 11.5px; color: var(--muted); }
+  .avatar { width: 34px; height: 34px; border-radius: 10px; background: var(--accent); display: grid; place-items: center; flex-shrink: 0; }
+  .avatar svg { width: 19px; height: 19px; }
+  .card { flex: 1; min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 4px 16px 16px 16px; box-shadow: var(--shadow); overflow: hidden; }
+  .card.refused { border-color: #f5c2bd; }
+  .card.failed { border-color: #f5c2bd; background: #fffafa; }
+  .card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px 0; }
+  .badge { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; }
+  .badge.value { background: var(--accent-soft); color: var(--accent-2); font-size: 13.5px; }
+  .badge.refused { background: var(--red-soft); color: var(--red); }
+  .badge.notfound { background: var(--warn-soft); color: var(--warn); }
+  .time { margin-left: auto; font-size: 11.5px; color: var(--muted); }
+  .answer { padding: 12px 16px 14px; line-height: 1.6; font-size: 14.5px; overflow-wrap: anywhere; }
+  .answer p { margin: 0 0 8px; } .answer p:last-child { margin: 0; }
+  .answer ul { margin: 4px 0 8px; padding-left: 20px; }
+  .answer code { background: #f2f4f7; padding: 1px 5px; border-radius: 5px; font-size: 13px; }
+  .answer.error { color: var(--red); }
+  .sources { border-top: 1px solid var(--line); background: #fafbfc; padding: 10px 16px 12px; }
+  .sources-title { font-size: 11px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); margin-bottom: 7px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; padding: 5px 10px; border-radius: 8px; background: #fff; border: 1px solid var(--line); max-width: 100%; overflow-wrap: anywhere; }
+  .chip.db { background: var(--blue-soft); border-color: #cfdcff; color: var(--blue); }
+  .chip .n { font-weight: 700; color: var(--muted); }
+  .card-tools { display: flex; gap: 4px; padding: 4px 10px 8px; justify-content: flex-end; background: #fafbfc; }
+  .card.failed .card-tools { background: transparent; }
+  .tool { border: 0; background: transparent; color: var(--muted); font-size: 12px; padding: 5px 9px; border-radius: 6px; cursor: pointer; }
+  .tool:hover { background: #eef0f4; color: var(--ink); }
+  .tool[aria-pressed="true"] { background: var(--red-soft); color: var(--red); font-weight: 600; }
+
+  .typing { display: inline-flex; gap: 5px; padding: 16px; }
+  .typing i { width: 7px; height: 7px; border-radius: 50%; background: #98a2b3; animation: blink 1.2s infinite ease-in-out; }
+  .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+
+  /* Composer */
+  .composer { padding: 10px 32px 20px; flex-shrink: 0; }
+  .bar { max-width: 860px; margin: 0 auto 10px; display: flex; align-items: center; gap: 10px; padding: 9px 12px 9px 14px; border-radius: 12px; font-size: 13.5px; }
+  .bar.speaking { background: var(--accent-soft); color: var(--accent-2); border: 1px solid #b7e6df; }
+  .bar.recording { background: var(--red-soft); color: var(--red); border: 1px solid #f5c2bd; }
+  .bar.working { background: #f2f4f7; color: var(--ink); border: 1px solid var(--line); }
+  .bar .grow { flex: 1; min-width: 0; }
+  .bar button { border: 0; border-radius: 8px; padding: 6px 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .bar.speaking button { background: var(--accent); color: #fff; }
+  .bar.recording button.primary { background: var(--red); color: #fff; }
+  .bar.recording button.secondary, .bar.working button { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+  .rec-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red); animation: pulse 1s infinite; flex-shrink: 0; }
+  @keyframes pulse { 50% { opacity: .3; } }
+  .level { width: 70px; height: 6px; border-radius: 3px; background: #f5c2bd; overflow: hidden; flex-shrink: 0; }
+  .level i { display: block; height: 100%; width: 0; background: var(--red); transition: width .08s; }
+  .spinner { width: 14px; height: 14px; border: 2px solid #c5ccd8; border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; flex-shrink: 0; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .eq { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; }
+  .eq i { width: 3px; background: currentColor; border-radius: 1px; animation: eq .9s infinite ease-in-out; }
+  .eq i:nth-child(1) { height: 6px; } .eq i:nth-child(2) { height: 12px; animation-delay: .2s; } .eq i:nth-child(3) { height: 8px; animation-delay: .4s; }
+  @keyframes eq { 50% { transform: scaleY(.4); } }
+
+  .box { max-width: 860px; margin: 0 auto; display: flex; align-items: flex-end; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 8px 8px 8px 16px; box-shadow: var(--shadow); }
+  .box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow); }
+  textarea { flex: 1; border: 0; outline: none; resize: none; padding: 8px 0; max-height: 160px; line-height: 1.5; font-size: 14.5px; background: transparent; }
+  textarea:focus-visible { outline: none; }
+  .icon-btn { width: 40px; height: 40px; border-radius: 11px; border: 0; display: grid; place-items: center; cursor: pointer; flex-shrink: 0; background: #f2f4f7; color: var(--ink); }
+  .icon-btn:hover { background: #e7eaf0; }
+  .icon-btn.send { background: var(--accent); color: #fff; }
+  .icon-btn.send:hover { background: var(--accent-2); }
+  .icon-btn.send.stop { background: var(--ink); }
+  .icon-btn:disabled { opacity: .45; cursor: not-allowed; }
+  .icon-btn.recording { background: var(--red); color: #fff; }
+  .icon-btn svg { width: 19px; height: 19px; }
+  .hint { max-width: 860px; margin: 8px auto 0; font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .counter.over { color: var(--red); font-weight: 600; }
+  .switch { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+
+  .toast { position: absolute; left: 50%; bottom: 128px; transform: translateX(-50%); max-width: min(560px, calc(100% - 32px)); background: var(--ink); color: #fff; padding: 11px 16px; border-radius: 12px; font-size: 13.5px; line-height: 1.45; box-shadow: 0 8px 24px rgba(16,24,40,.25); display: flex; gap: 12px; align-items: flex-start; z-index: 10; }
+  .toast button { background: transparent; border: 0; color: #b9c4dc; cursor: pointer; padding: 0 2px; font-size: 16px; line-height: 1; }
+
+  /* Sign-in screen */
+  .login { flex: 1; overflow-y: auto; display: grid; place-items: center; padding: 32px 16px; background:
+           radial-gradient(1200px 500px at 10% -10%, #dff3ef 0%, transparent 60%), radial-gradient(900px 500px at 110% 110%, #e6ecfb 0%, transparent 60%), var(--bg); }
+  .login-card { width: 100%; max-width: 440px; background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 12px 40px rgba(16,24,40,.10); padding: 28px; }
+  .login-card h2 { margin: 0 0 4px; font-size: 21px; }
+  .login-card .sub { margin: 0 0 20px; color: var(--muted); font-size: 13.5px; line-height: 1.5; }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: #f2f4f7; padding: 4px; border-radius: 11px; margin-bottom: 18px; }
+  .tab { border: 0; background: transparent; padding: 8px 6px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .tab[aria-selected="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(16,24,40,.12); }
+  .login form label { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink); margin-bottom: 12px; }
+  .login form label small { font-weight: 400; color: var(--muted); }
+  .login form input[type=text], .login form input[type=email], .login form input[type=tel] { display: block; width: 100%; margin-top: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-weight: 400; outline: none; }
+  .login form input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .login form input.invalid { border-color: var(--red); box-shadow: 0 0 0 3px var(--red-soft); }
+  .login .err { display: block; color: var(--red); font-size: 12px; font-weight: 400; margin-top: 5px; }
+  .consent { display: flex !important; gap: 8px; align-items: flex-start; font-weight: 400 !important; color: var(--muted) !important; line-height: 1.45; }
+  .consent input { margin-top: 3px; }
+  .btn-primary { width: 100%; border: 0; border-radius: 10px; padding: 11px; background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; display: inline-flex; justify-content: center; align-items: center; gap: 8px; margin-top: 4px; }
+  .btn-primary:hover { background: var(--accent-2); }
+  .btn-primary:disabled { opacity: .6; cursor: wait; }
+  .form-error { background: var(--red-soft); color: var(--red); border: 1px solid #f5c2bd; border-radius: 10px; padding: 9px 12px; font-size: 13px; margin-bottom: 14px; line-height: 1.45; }
+  .form-info { background: var(--accent-soft); color: var(--accent-2); border: 1px solid #b7e6df; border-radius: 10px; padding: 9px 12px; font-size: 13px; margin-bottom: 14px; line-height: 1.45; }
+  .login-foot { margin: 16px 0 0; font-size: 12px; color: var(--muted); line-height: 1.5; text-align: center; }
+
+  /* Profile and the person's own data */
+  .profile { display: flex; align-items: center; gap: 11px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: #fafbfc; }
+  .initials { width: 40px; height: 40px; border-radius: 11px; background: var(--navy); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 14px; flex-shrink: 0; }
+  .profile .who-name { font-weight: 650; font-size: 14px; }
+  .profile .who-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .role-tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-2); margin-top: 5px; }
+  .role-tag.claims_manager { background: #f4ebff; color: #6941c6; }
+  .role-tag.claims_executive { background: var(--blue-soft); color: var(--blue); }
+  .signout { margin-top: 10px; width: 100%; }
+  .access { font-size: 12px; color: var(--muted); line-height: 1.5; margin: 10px 2px 0; }
+  .mine { display: grid; gap: 6px; }
+  .item { text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 9px 11px; font-size: 12.5px; line-height: 1.4; }
+  button.item { cursor: pointer; } button.item:hover { border-color: #c5ccd8; }
+  .item .top { display: flex; justify-content: space-between; gap: 8px; align-items: center; font-weight: 600; font-size: 13px; }
+  .item .sub { color: var(--muted); margin-top: 2px; }
+  .st { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #f2f4f7; color: var(--ink); text-transform: capitalize; white-space: nowrap; }
+  .st.settled { background: #ecfdf3; color: #067647; } .st.rejected { background: var(--red-soft); color: var(--red); }
+  .st.referred { background: var(--warn-soft); color: var(--warn); } .st.approved { background: var(--accent-soft); color: var(--accent-2); }
+  .st.surveyed, .st.assessed, .st.intimated { background: var(--blue-soft); color: var(--blue); }
+  .empty { font-size: 12.5px; color: var(--muted); line-height: 1.5; padding: 4px 2px; }
+  .desk { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .desk .item { padding: 8px 10px; }
+  .desk b { display: block; font-size: 18px; }
+
+
+  /* Top navigation */
+  .topnav { display: flex; gap: 4px; margin-left: 18px; flex-wrap: wrap; }
+  .topnav button { border: 0; background: transparent; color: #c9d3e8; padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .topnav button:hover { background: rgba(255,255,255,.08); color: #fff; }
+  .topnav button[aria-current="page"] { background: rgba(255,255,255,.14); color: #fff; }
+  .lang { background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.18); border-radius: 8px; padding: 5px 8px; font-size: 12.5px; }
+  .lang option { color: #1c2434; }
+
+  /* Pages other than the chat */
+  .pages { flex: 1; overflow-y: auto; min-height: 0; }
+  .page-inner { max-width: 1180px; margin: 0 auto; padding: 24px 24px 48px; }
+  .page-title { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; flex-wrap: wrap; }
+  .page-title h2 { font-size: 21px; margin: 0; }
+  .page-title .sub { color: var(--muted); font-size: 13px; }
+  .page-title .right { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 18px; margin-bottom: 16px; }
+  .panel h3 { font-size: 14px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+  .panel h3 .sub { font-weight: 400; color: var(--muted); font-size: 12.5px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); }
+  .kpi .k { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .kpi .v { font-size: 26px; font-weight: 700; margin-top: 4px; letter-spacing: -.3px; }
+  .kpi .d { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .kpi.click { cursor: pointer; } .kpi.click:hover { border-color: #c5ccd8; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.data th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); font-weight: 700; padding: 8px 10px; border-bottom: 1px solid var(--line); background: #fafbfc; position: sticky; top: 0; }
+  table.data td { padding: 9px 10px; border-bottom: 1px solid #f0f2f5; vertical-align: top; }
+  table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  table.data tr.row { cursor: pointer; } table.data tr.row:hover td { background: #f7f9fc; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-bottom: 12px; }
+  .filters label { font-size: 11.5px; color: var(--muted); font-weight: 600; display: grid; gap: 4px; }
+  .filters input, .filters select { padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font-size: 13px; min-width: 120px; }
+  .filters input[type=search] { min-width: 240px; }
+  .pager { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+  .flag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--red-soft); color: var(--red); }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #f2f4f7; color: var(--ink); margin: 1px 2px 1px 0; }
+  .tag.ok { background: #ecfdf3; color: #067647; } .tag.warn { background: var(--warn-soft); color: var(--warn); } .tag.bad { background: var(--red-soft); color: var(--red); } .tag.info { background: var(--blue-soft); color: var(--blue); } .tag.lock { background: #f4ebff; color: #6941c6; }
+  .timeline { list-style: none; margin: 0; padding: 0 0 0 4px; }
+  .timeline li { position: relative; padding: 0 0 14px 22px; border-left: 2px solid var(--line); margin-left: 6px; }
+  .timeline li:last-child { border-left-color: transparent; padding-bottom: 0; }
+  .timeline li::before { content: ""; position: absolute; left: -7px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2px solid var(--accent); }
+  .timeline li.future::before { border-color: var(--warn); }
+  .timeline .t { font-weight: 600; font-size: 13.5px; } .timeline .d { font-size: 12px; color: var(--muted); }
+  .kv { display: grid; grid-template-columns: 160px 1fr; gap: 6px 12px; font-size: 13px; }
+  .kv dt { color: var(--muted); } .kv dd { margin: 0; overflow-wrap: anywhere; }
+  .list { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.6; }
+  .btn { border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 7px 12px; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .btn:hover { border-color: #c5ccd8; } .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); } .btn.primary:hover { background: var(--accent-2); }
+  .btn.danger { color: var(--red); } .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .back { border: 0; background: transparent; color: var(--accent-2); font-weight: 600; cursor: pointer; padding: 0; font-size: 13px; }
+  .doclist { display: grid; gap: 6px; }
+  .doc { display: flex; gap: 10px; align-items: center; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; text-align: left; width: 100%; }
+  .doc:hover { border-color: #c5ccd8; } .doc .name { font-weight: 600; font-size: 13px; overflow-wrap: anywhere; } .doc .meta { margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+  .hit { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; cursor: pointer; margin-bottom: 8px; }
+  .hit:hover { border-color: #c5ccd8; } .hit .c { font-weight: 600; font-size: 13px; color: var(--accent-2); } .hit .s { font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+  .muted { color: var(--muted); } .small { font-size: 12px; }
+  .warnbox { background: var(--warn-soft); border: 1px solid #fedf89; color: #93370d; border-radius: 10px; padding: 9px 12px; font-size: 13px; margin: 8px 0; }
+  .okbox { background: #ecfdf3; border: 1px solid #abefc6; color: #067647; border-radius: 10px; padding: 9px 12px; font-size: 13px; margin: 8px 0; }
+  pre.text { white-space: pre-wrap; font-family: inherit; font-size: 13px; line-height: 1.55; margin: 0; }
+  .section-block { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; background: #fff; }
+  .section-block.focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .section-block .lab { font-size: 11.5px; font-weight: 700; color: var(--accent-2); text-transform: uppercase; letter-spacing: .4px; margin-bottom: 6px; }
+
+  /* Drawer for documents and claim previews */
+  .drawer { position: fixed; inset: 0; background: rgba(16,24,40,.35); z-index: 40; display: flex; justify-content: flex-end; }
+  .drawer-panel { width: min(760px, 100%); height: 100%; background: var(--bg); display: flex; flex-direction: column; box-shadow: -8px 0 32px rgba(16,24,40,.2); }
+  .drawer-head { display: flex; align-items: center; gap: 10px; padding: 14px 18px; background: #fff; border-bottom: 1px solid var(--line); }
+  .drawer-head b { font-size: 15px; overflow-wrap: anywhere; } .drawer-head .x { margin-left: auto; border: 0; background: #f2f4f7; width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-size: 18px; flex-shrink: 0; }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 16px 18px; }
+  .preview-frame { width: 100%; height: 70vh; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .preview-img { max-width: 100%; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+
+  /* Modal (idle timeout) */
+  .modal { position: fixed; inset: 0; background: rgba(16,24,40,.45); z-index: 50; display: grid; place-items: center; padding: 16px; }
+  .modal-card { background: #fff; border-radius: 16px; padding: 22px; max-width: 400px; box-shadow: 0 20px 50px rgba(16,24,40,.3); }
+  .modal-card h3 { margin: 0 0 8px; } .modal-card p { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 0 0 16px; }
+
+  /* Answer extras */
+  .chip.link { cursor: pointer; } .chip.link:hover { border-color: var(--accent); color: var(--accent-2); }
+  .explain { border-top: 1px solid var(--line); padding: 10px 16px; font-size: 12.5px; background: #fcfcfd; }
+  .explain ol, .explain ul { margin: 4px 0 6px; padding-left: 18px; line-height: 1.55; }
+  .explain .h { font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); margin: 6px 0 2px; }
+  .explain code { font-size: 11.5px; background: #f2f4f7; padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+  .related { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 12px; background: #fafbfc; }
+  .related button { font-size: 12.5px; border: 1px dashed #c5ccd8; background: #fff; border-radius: 999px; padding: 5px 11px; cursor: pointer; }
+  .related button:hover { border-color: var(--accent); color: var(--accent-2); }
+  .tool.on { background: var(--accent-soft); color: var(--accent-2); font-weight: 600; }
+  .hist { text-align: left; border: 0; background: transparent; padding: 6px 4px; font-size: 12.5px; cursor: pointer; border-radius: 6px; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+  .hist:hover { background: #f2f4f7; }
+
+  /* Charts */
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .chart .axis { font-size: 11px; fill: #667085; }
+  .chart .grid { stroke: #eef0f3; stroke-width: 1; }
+  .chart .base { stroke: #c5ccd8; stroke-width: 1; }
+  .chart .bar { fill: #257de0; }
+  .chart .hitbox { fill: transparent; cursor: default; }
+  .chart .hitbox:hover + .bar, .chart g.col:hover .bar { fill: #1b64be; }
+  .chart .lbl { font-size: 11.5px; fill: #1c2434; }
+  .tip { position: absolute; pointer-events: none; background: #1c2434; color: #fff; font-size: 12px; padding: 6px 9px; border-radius: 8px; white-space: nowrap; transform: translate(-50%, -120%); z-index: 5; }
+  .viewtoggle { margin-left: auto; font-size: 12px; }
+
+  @media print {
+    header, aside, .composer, .topnav, .page-title .right, .no-print, .drawer, .toast { display: none !important; }
+    body { background: #fff; } .pages { overflow: visible; } .panel { box-shadow: none; break-inside: avoid; }
+  }
+  @media (max-width: 860px) { .grid2, .grid3 { grid-template-columns: 1fr; } .kv { grid-template-columns: 120px 1fr; } .topnav { margin-left: 0; } }
+  @media (max-width: 1500px) { .brand p { display: none; } .topnav { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; } .topnav button { white-space: nowrap; } }
+
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { border-right: 0; border-bottom: 1px solid var(--line); max-height: 40vh; }
+    .thread, .composer { padding-left: 14px; padding-right: 14px; }
+    .status .txt { display: none; }
+    .header-link { display: none; }
+    .brand p { display: none; }
+    .bubble-user { max-width: 90%; }
+  }
+  /* signed-in person and sign-out, visible on every page */
+  .hdr-user { display: inline-flex; align-items: center; gap: 8px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.06); color: #fff; border-radius: 999px; padding: 5px 6px 5px 12px; font-size: 12.5px; cursor: pointer; white-space: nowrap; }
+  .hdr-user:hover { background: rgba(255,255,255,.14); }
+  .hdr-user .hdr-out { background: rgba(255,255,255,.16); border-radius: 999px; padding: 3px 9px; font-weight: 600; }
+  .scroll-x { overflow-x: auto; max-width: 100%; }
+  .panel, .grid2 > *, .grid3 > * { min-width: 0; }
+  .kv > * { min-width: 0; overflow-wrap: anywhere; }
+  @media (max-width: 860px) {
+    header { flex-wrap: wrap; padding: 10px 14px; row-gap: 8px; }
+    header .brand { flex: 1; min-width: 0; }
+    header .brand h1 { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    header .status, header .lang { display: none; }
+    .hdr-user .hdr-id { display: none; }
+    .topnav { order: 10; flex: 0 0 100%; margin: 0; padding-bottom: 2px; scrollbar-width: none;
+              -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+    .topnav::-webkit-scrollbar { display: none; }
+    .pages { padding-left: 12px !important; padding-right: 12px !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+  </div>
+  <div class="brand">
+    <h1>LaneSure Claims Desk Assistant</h1>
+    <p>Answers from policy wordings, circulars and the claims database, with every source cited</p>
+  </div>
+  <nav class="topnav" id="topnav" aria-label="Main" hidden></nav>
+  <select class="lang" id="lang" aria-label="Answer language" title="Answer language" hidden>
+    <option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option>
+  </select>
+  <a class="header-link" href="/docs" target="_blank" rel="noopener">API docs</a>
+  <button class="hdr-user" id="hdrUser" type="button" hidden title="Sign out"><span class="hdr-id" id="hdrId"></span><span class="hdr-out">Sign out</span></button>
+  <div class="status" id="status" title="Service status"><span class="dot" id="dot"></span><span class="txt" id="statusText">Connecting…</span></div>
+</header>
+
+<!-- Sign-in screen: shown until the person proves who they are. -->
+<section class="login" id="loginView" hidden>
+  <div class="login-card">
+    <h2 id="loginTitle">Sign in</h2>
+    <p class="sub" id="loginSub">Sign in to see your own policies and claims. We check your details against LaneSure's records.</p>
+    <div class="tabs" role="tablist" aria-label="Who are you?">
+      <button class="tab" role="tab" type="button" data-tab="customer" aria-selected="true">Customer</button>
+      <button class="tab" role="tab" type="button" data-tab="staff" aria-selected="false">Staff</button>
+      <button class="tab" role="tab" type="button" data-tab="register" aria-selected="false">New customer</button>
+    </div>
+    <div class="form-info" id="loginInfo" hidden></div>
+    <div class="form-error" id="loginError" role="alert" hidden></div>
+
+    <form id="customerForm" novalidate>
+      <label>Customer ID <small>(on your policy, like CU-10009)</small>
+        <input type="text" id="cuId" name="cuId" autocomplete="username" maxlength="12" spellcheck="false" style="text-transform:uppercase">
+        <span class="err" id="cuIdErr" hidden></span></label>
+      <label>Mobile number or email <small>(the one on your policy)</small>
+        <input type="text" id="cuSecret" name="cuSecret" autocomplete="off" maxlength="120" spellcheck="false">
+        <span class="err" id="cuSecretErr" hidden></span></label>
+      <button class="btn-primary" type="submit">Sign in</button>
+    </form>
+
+    <form id="staffForm" novalidate hidden>
+      <label>Staff ID <small>(like ST-003)</small>
+        <input type="text" id="stId" autocomplete="username" maxlength="12" spellcheck="false" style="text-transform:uppercase">
+        <span class="err" id="stIdErr" hidden></span></label>
+      <label>Work email
+        <input type="email" id="stEmail" autocomplete="email" maxlength="120" spellcheck="false">
+        <span class="err" id="stEmailErr" hidden></span></label>
+      <button class="btn-primary" type="submit">Sign in</button>
+    </form>
+
+    <form id="registerForm" novalidate hidden>
+      <label>Full name
+        <input type="text" id="rgName" autocomplete="name" maxlength="60">
+        <span class="err" id="rgNameErr" hidden></span></label>
+      <label>Mobile number <small>(10 digits)</small>
+        <input type="tel" id="rgPhone" autocomplete="tel" maxlength="16">
+        <span class="err" id="rgPhoneErr" hidden></span></label>
+      <label>Email
+        <input type="email" id="rgEmail" autocomplete="email" maxlength="120" spellcheck="false">
+        <span class="err" id="rgEmailErr" hidden></span></label>
+      <label>City <small>(optional)</small>
+        <input type="text" id="rgCity" autocomplete="address-level2" maxlength="40">
+        <span class="err" id="rgCityErr" hidden></span></label>
+      <label class="consent"><input type="checkbox" id="rgConsent"> I agree that LaneSure may store these details to answer my questions.</label>
+      <span class="err" id="rgConsentErr" hidden style="margin:-6px 0 10px"></span>
+      <button class="btn-primary" type="submit">Create my account</button>
+    </form>
+    <p class="login-foot">Your details are checked against LaneSure's records and never shown to anyone else. Too many wrong attempts lock the ID for 15 minutes.</p>
+  </div>
+</section>
+
+<div class="layout" id="appView" hidden>
+  <aside>
+    <div class="section">
+      <p class="section-title">Signed in</p>
+      <div class="profile">
+        <div class="initials" id="initials" aria-hidden="true"></div>
+        <div style="min-width:0">
+          <div class="who-name" id="whoName"></div>
+          <div class="who-meta" id="whoMeta"></div>
+          <span class="role-tag" id="roleTag"></span>
+        </div>
+      </div>
+      <p class="access" id="accessNote"></p>
+      <button class="btn-ghost signout" id="signOut" type="button">Sign out</button>
+    </div>
+
+    <div class="section" id="mineSection">
+      <p class="section-title" id="mineTitle">Your claims</p>
+      <div class="mine" id="mine"></div>
+    </div>
+
+    <div class="section">
+      <p class="section-title">Conversation</p>
+      <div class="convo">
+        <span id="convoLabel">Follow-ups stay in this conversation</span>
+        <button class="btn-ghost" id="newConvo" type="button">New chat</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <p class="section-title">Recent questions</p>
+      <div id="history"><div class="empty">Your questions will appear here.</div></div>
+    </div>
+
+    <div class="section">
+      <p class="section-title">Try a question</p>
+      <div class="examples" id="examples"></div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="thread" id="thread">
+      <div class="inner" id="inner" aria-live="polite"></div>
+    </div>
+
+    <div class="composer">
+      <!-- Only one of these bars shows at a time: reading aloud, recording, or transcribing. -->
+      <div class="bar speaking" id="speakBar" hidden>
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="grow">Reading the answer aloud…</span>
+        <button type="button" id="stopSpeak">■ Stop</button>
+      </div>
+      <div class="bar recording" id="recBar" hidden>
+        <span class="rec-dot" aria-hidden="true"></span>
+        <span class="grow">Listening… <b id="recTime">0:00</b> <span style="opacity:.75">(stops by itself at 0:30)</span></span>
+        <span class="level" aria-hidden="true"><i id="recLevel"></i></span>
+        <button type="button" class="secondary" id="recCancel">Cancel</button>
+        <button type="button" class="primary" id="recDone">■ Stop &amp; ask</button>
+      </div>
+      <div class="bar working" id="sttBar" hidden>
+        <span class="spinner" aria-hidden="true"></span>
+        <span class="grow">Turning your voice into text…</span>
+        <button type="button" id="sttCancel">Cancel</button>
+      </div>
+
+      <form class="box" id="form">
+        <textarea id="q" rows="1" maxlength="1000" placeholder="Ask a question about a policy or claim…" aria-label="Question"></textarea>
+        <button class="icon-btn" id="mic" type="button" title="Ask by voice" aria-label="Ask by voice">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg>
+        </button>
+        <button class="icon-btn send" id="send" type="submit" title="Send" aria-label="Send"></button>
+      </form>
+      <div class="hint">
+        <span>Enter to send · Shift + Enter for a new line · Esc stops speaking, recording or answering <span class="counter" id="counter"></span></span>
+        <label class="switch"><input type="checkbox" id="speak"> Read answers aloud</label>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="alert" hidden><span id="toastText"></span><button type="button" id="toastClose" aria-label="Dismiss">×</button></div>
+  </main>
+</div>
+
+<section class="pages" id="pagesView" hidden><div class="page-inner" id="page"></div></section>
+
+<div class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+  <div class="drawer-panel">
+    <div class="drawer-head"><b id="drawerTitle"></b><button class="x" id="drawerClose" type="button" aria-label="Close">×</button></div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </div>
+</div>
+
+<div class="modal" id="idleModal" hidden role="alertdialog" aria-labelledby="idleTitle">
+  <div class="modal-card">
+    <h3 id="idleTitle">Still there?</h3>
+    <p>For your security you will be signed out in <b id="idleLeft">60</b> seconds because the page has not been used for a while.</p>
+    <button class="btn-primary" id="idleStay" type="button">Stay signed in</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+const ROLES = {
+  customer: { label: "Customer", access: "You can see only your own policies and claims.",
+    examples: ["What is the status of my claim?", "How many days do I have to report a claim?", "Does the Nil Depreciation add-on cover tyres?", "I have lost my RC book. What can I give LaneSure instead for my claim?"] },
+  newcustomer: { label: "New customer", access: "You don't have a LaneSure policy yet, so I can answer general questions about LaneSure's car insurance.",
+    examples: ["What does the Nil Depreciation add-on cover?", "How soon must I report an accident?", "What does the Engine Protect add-on cover?", "Which documents do I need to make a claim?"] },
+  claims_executive: { label: "Claims executive", access: "You can see every policy and claim. Phone numbers and emails are masked to the last four characters.",
+    examples: ["Does the Nil Depreciation add-on remove depreciation on tyres?", "What is the phone number of the policyholder on claim CL-26-0004577?", "What is the status of claim CL-26-0001847?", "Can a customer get cashless repair at garage G-114 today?"] },
+  claims_manager: { label: "Claims manager", access: "You can see everything, including fraud flags and full contact details.",
+    examples: ["What is the phone number of the policyholder on claim CL-26-0004577?", "What is the status of claim CL-26-0002100?", "Does the SIU recommend rejecting claim CL-26-0005252?", "Up to what garage estimate can a collision claim be assessed on photographs today?"] },
+};
+const MAX_QUESTION = 1000, ASK_TIMEOUT_MS = 75000, STT_TIMEOUT_MS = 45000, MAX_REC_SECONDS = 30, MIN_REC_SECONDS = 0.8;
+const TOKEN_KEY = "lanesure.session";
+
+const $ = (id) => document.getElementById(id);
+const S = {               // the whole page state in one place
+  token: sessionStorage.getItem(TOKEN_KEY) || "",
+  user: null,              // { id, role, name, kind } from the server after sign-in
+  conversationId: newId(),
+  session: 0,              // goes up on every sign-out or new chat; late replies from an old session are dropped
+  busy: false,             // an /ask request is in flight
+  inflight: null,          // { ctrl, stoppedByUser }
+};
+const roleKey = () => (S.user && S.user.kind === "new") ? "newcustomer" : (S.user ? S.user.role : "customer");
+const authHeaders = (extra = {}) => (S.token ? { ...extra, Authorization: "Bearer " + S.token } : extra);
+
+function newId() { return "c-" + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+/* ---------------- Toast ---------------- */
+let toastTimer = null;
+function toast(msg, ms = 6000) {
+  $("toastText").textContent = msg; $("toast").hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { $("toast").hidden = true; }, ms);
+}
+$("toastClose").onclick = () => { $("toast").hidden = true; };
+
+/* ---------------- Formatting (escape first, then allow **bold**, `code`, lists) ---------------- */
+function format(text) {
+  const lines = esc(text || "").split(/\n/);
+  let html = "", list = false, para = [];
+  const inline = s => s.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
+  const flush = () => { if (para.length) { html += "<p>" + inline(para.join("<br>")) + "</p>"; para = []; } };
+  for (const raw of lines) {
+    const line = raw.trim();
+    const m = line.match(/^(?:[-*•]|\d+\.)\s+(.*)/);
+    if (m) { flush(); if (!list) { html += "<ul>"; list = true; } html += "<li>" + inline(m[1]) + "</li>"; continue; }
+    if (list) { html += "</ul>"; list = false; }
+    if (!line) { flush(); continue; }
+    para.push(line);
+  }
+  flush(); if (list) html += "</ul>";
+  return html || "<p><i>(The assistant returned an empty answer.)</i></p>";
+}
+
+/* ---------------- Read aloud ---------------- */
+const Speech = (() => {
+  const supported = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+  let token = 0, ownerBtn = null, voice = null, active = false;
+  function pickVoice() {
+    const vs = speechSynthesis.getVoices();
+    voice = vs.find(v => /^en[-_]IN$/i.test(v.lang)) || vs.find(v => /^en[-_](GB|US)$/i.test(v.lang) && /natural|online/i.test(v.name)) || vs.find(v => /^en/i.test(v.lang)) || null;
+  }
+  if (supported) { pickVoice(); speechSynthesis.addEventListener?.("voiceschanged", pickVoice); speechSynthesis.cancel(); }
+  function clean(t) {
+    return String(t || "").replace(/[*`#_>|]/g, " ").replace(/₹\s?/g, "rupees ").replace(/\bRs\.?\s?/gi, "rupees ")
+      .replace(/\b(CL|LS-PC|CU|ST|G)-([\d-]+)/g, (m, p, d) => p + " " + d.replace(/-/g, " ")).replace(/\s+/g, " ").trim();
+  }
+  // Browsers cut off one long utterance after about 15 seconds, so read sentence by sentence.
+  function chunk(t) {
+    const out = [];
+    for (const s of t.match(/[^.!?।]+[.!?।]*\s*/g) || [t]) {
+      if (s.length <= 220) { out.push(s); continue; }
+      let rest = s;
+      while (rest.length > 220) { let cut = rest.lastIndexOf(" ", 220); if (cut < 60) cut = 220; out.push(rest.slice(0, cut)); rest = rest.slice(cut); }
+      if (rest.trim()) out.push(rest);
+    }
+    return out.map(s => s.trim()).filter(Boolean);
+  }
+  function render() {
+    $("speakBar").hidden = !active;
+    document.querySelectorAll('[data-act="speak"]').forEach(b => { b.textContent = "🔊 Read aloud"; b.setAttribute("aria-pressed", "false"); });
+    if (active && ownerBtn && ownerBtn.isConnected) { ownerBtn.textContent = "■ Stop reading"; ownerBtn.setAttribute("aria-pressed", "true"); }
+  }
+  function stop() {
+    token++; active = false; ownerBtn = null;
+    if (supported) speechSynthesis.cancel();
+    render();
+  }
+  function speak(text, btn) {
+    if (!supported) { toast("This browser can't read answers aloud. Try Chrome or Edge."); return; }
+    const parts = chunk(clean(text));
+    stop();
+    if (!parts.length) return;
+    const my = token; active = true; ownerBtn = btn || null; render();
+    // A short pause after cancel() avoids Chrome and Edge dropping the first sentence.
+    setTimeout(() => {
+      if (my !== token) return;
+      parts.forEach((p, i) => {
+        const u = new SpeechSynthesisUtterance(p);
+        if (voice) u.voice = voice;
+        u.lang = voice ? voice.lang : "en-IN"; u.rate = 1;
+        u.onend = () => { if (my === token && i === parts.length - 1) { active = false; ownerBtn = null; token++; render(); } };
+        u.onerror = (e) => {
+          if (my !== token || e.error === "interrupted" || e.error === "canceled") return;
+          stop(); toast(e.error === "not-allowed" ? "The browser blocked speech until you click on the page. Click Read aloud again." : "Could not read the answer aloud (" + e.error + ").");
+        };
+        speechSynthesis.speak(u);
+      });
+      if (speechSynthesis.paused) speechSynthesis.resume();
+    }, 80);
+  }
+  return { speak, stop, supported, isOwner: (btn) => active && ownerBtn === btn, get active() { return active; } };
+})();
+$("stopSpeak").onclick = () => Speech.stop();
+
+/* ---------------- Voice input ---------------- */
+const Voice = (() => {
+  const BrowserRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let state = "idle";       // idle | starting | recording | transcribing
+  let mode = "server";      // server: record here, transcribe with Whisper on our server. browser: the browser's own recognition.
+  let stream = null, rec = null, chunks = [], startedAt = 0, timer = null, cancelled = false, mySession = -1;
+  let audioCtx = null, raf = null, sttCtrl = null, browserRec = null;
+
+  function set(s) {
+    state = s;
+    $("recBar").hidden = s !== "recording";
+    $("sttBar").hidden = s !== "transcribing";
+    const mic = $("mic");
+    mic.classList.toggle("recording", s === "recording");
+    mic.setAttribute("aria-label", s === "recording" ? "Stop recording and ask" : "Ask by voice");
+    mic.title = mic.getAttribute("aria-label");
+    UI.refresh();
+  }
+  function release() {
+    clearInterval(timer); timer = null;
+    if (raf) cancelAnimationFrame(raf); raf = null;
+    if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
+    if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }   // turns the browser's mic indicator off
+    $("recLevel").style.width = "0";
+  }
+  function micError(e) {
+    const n = e && e.name;
+    if (n === "NotAllowedError" || n === "SecurityError" || n === "PermissionDeniedError")
+      return "Microphone access is blocked. Click the lock or microphone icon in the address bar, allow the microphone for this site, then tap the mic again.";
+    if (n === "NotFoundError" || n === "OverconstrainedError" || n === "DevicesNotFoundError")
+      return "No microphone was found. Connect one, or check Windows Settings › Privacy › Microphone, then try again.";
+    if (n === "NotReadableError" || n === "TrackStartError" || n === "AbortError")
+      return "The microphone is in use by another app (Teams, Zoom, WhatsApp…). Close it and try again.";
+    return "Could not start the microphone" + (e && e.message ? ": " + e.message : ".");
+  }
+  function tick() {
+    const secs = (Date.now() - startedAt) / 1000;
+    $("recTime").textContent = Math.floor(secs / 60) + ":" + String(Math.floor(secs % 60)).padStart(2, "0");
+    if (secs >= MAX_REC_SECONDS) { toast("Stopped at 30 seconds. Sending what you said."); finish(); }
+  }
+  function meter() {
+    try {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const an = audioCtx.createAnalyser(); an.fftSize = 512;
+      audioCtx.createMediaStreamSource(stream).connect(an);
+      const data = new Uint8Array(an.fftSize);
+      const loop = () => {
+        an.getByteTimeDomainData(data);
+        let peak = 0; for (const v of data) peak = Math.max(peak, Math.abs(v - 128));
+        $("recLevel").style.width = Math.min(100, peak * 1.6) + "%";
+        raf = requestAnimationFrame(loop);
+      };
+      loop();
+    } catch { /* the level meter is a nice-to-have */ }
+  }
+
+  async function start() {
+    if (state !== "idle") return;
+    if (S.busy) { toast("Wait for the current answer, or press Stop first."); return; }
+    if (!S.user) { toast("Please sign in first."); return; }
+    if (!window.isSecureContext) { toast("Voice input needs a secure page. Open the assistant over https://, or on this computer at http://127.0.0.1."); return; }
+    Speech.stop();
+    if (mode === "browser" || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)) return startBrowser();
+    cancelled = false; mySession = S.session; set("starting");
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    } catch (e) { release(); set("idle"); toast(micError(e)); return; }
+    if (cancelled || mySession !== S.session) { release(); set("idle"); return; }
+    const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus", "audio/mp4"].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || "";
+    try { rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined); }
+    catch { release(); set("idle"); toast("This browser can't record audio. Please type your question."); return; }
+    chunks = [];
+    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = onStop;
+    rec.onerror = () => { cancelled = true; release(); set("idle"); toast("Recording failed. Please try again."); };
+    rec.start(250);
+    startedAt = Date.now(); set("recording"); tick(); timer = setInterval(tick, 250); meter();
+  }
+  function finish() { if (state === "recording" && rec && rec.state !== "inactive") rec.stop(); }
+  function cancel() {
+    cancelled = true;
+    if (browserRec) { try { browserRec.abort(); } catch {} browserRec = null; }
+    if (rec && rec.state !== "inactive") { try { rec.stop(); } catch {} }
+    if (sttCtrl) sttCtrl.abort();
+    release();
+    if (state !== "idle") set("idle");
+  }
+  async function onStop() {
+    const secs = (Date.now() - startedAt) / 1000;
+    release();
+    if (cancelled || mySession !== S.session) { if (state !== "idle") set("idle"); return; }
+    const type = (rec && rec.mimeType) || (chunks[0] && chunks[0].type) || "audio/webm";
+    const blob = new Blob(chunks, { type });
+    if (secs < MIN_REC_SECONDS || blob.size < 1000) { set("idle"); toast("That was too short. Tap the mic, say your question, then tap Stop & ask."); return; }
+    set("transcribing");
+    sttCtrl = new AbortController();
+    let timedOut = false; const to = setTimeout(() => { timedOut = true; sttCtrl && sttCtrl.abort(); }, STT_TIMEOUT_MS);
+    try {
+      const res = await fetch("/transcribe", { method: "POST", headers: authHeaders({ "Content-Type": type.split(";")[0] }), body: blob, signal: sttCtrl.signal });
+      const data = await res.json().catch(() => ({}));
+      if (cancelled || mySession !== S.session) return;
+      if (res.status === 401) { set("idle"); sessionEnded(); return; }
+      if (!res.ok) {
+        if (data.fallback && BrowserRec) { mode = "browser"; throw new Error((data.error || "Voice transcription is unavailable.") + " Switched to the browser's own speech recognition: tap the mic again."); }
+        throw new Error(data.error || "Voice transcription failed (HTTP " + res.status + ").");
+      }
+      const text = String(data.text || "").trim();
+      if (!text) { toast("I didn't catch any words. Try again, a little closer to the microphone."); return; }
+      set("idle");
+      ask(text, { voice: true });
+    } catch (e) {
+      if (cancelled || mySession !== S.session) return;
+      if (e.name === "AbortError") { if (timedOut) toast("Turning speech into text took too long. Please try again, or type."); }
+      else if (e instanceof TypeError) toast("Could not reach the assistant to transcribe. Check that it is running.");
+      else toast(e.message);
+    } finally { clearTimeout(to); sttCtrl = null; if (state === "transcribing") set("idle"); }
+  }
+
+  // Fallback: the browser's own recognition (Chrome sends audio to Google; Edge's version often fails).
+  function startBrowser() {
+    if (!BrowserRec) { toast("Voice input isn't supported in this browser. Use Chrome or Edge, or type your question."); return; }
+    cancelled = false; mySession = S.session;
+    const r = new BrowserRec(); browserRec = r;
+    r.lang = "en-IN"; r.interimResults = true; r.maxAlternatives = 1;
+    let heard = "", failed = false;
+    r.onresult = e => { heard = Array.from(e.results).map(x => x[0].transcript).join(""); $("q").value = heard; UI.autosize(); };
+    r.onerror = e => {
+      failed = true;
+      const map = { "not-allowed": "Microphone access is blocked. Allow it in the address bar and try again.", "service-not-allowed": "Microphone access is blocked. Allow it in the address bar and try again.",
+        "no-speech": "I didn't hear anything. Tap the mic and speak.", "audio-capture": "No microphone was found.", "network": "The browser's speech service could not be reached. Please type your question.", "aborted": "" };
+      const msg = map[e.error] ?? ("Voice input failed (" + e.error + ").");
+      if (msg) toast(msg);
+    };
+    r.onend = () => {
+      browserRec = null; clearInterval(timer); timer = null; set("idle");
+      if (cancelled || failed || mySession !== S.session) return;
+      const q = heard.trim(); if (!q) { toast("I didn't catch any words. Please try again."); return; }
+      $("q").value = ""; UI.autosize(); ask(q, { voice: true });
+    };
+    try { r.start(); } catch { toast("Could not start voice input. Please try again."); return; }
+    startedAt = Date.now(); set("recording"); tick(); timer = setInterval(tick, 250);
+  }
+  function finishAny() { if (browserRec) { try { browserRec.stop(); } catch {} } else finish(); }
+
+  return { start, finish: finishAny, cancel, get state() { return state; } };
+})();
+$("mic").onclick = () => (Voice.state === "recording" ? Voice.finish() : Voice.start());
+$("recDone").onclick = () => Voice.finish();
+$("recCancel").onclick = () => Voice.cancel();
+$("sttCancel").onclick = () => Voice.cancel();
+
+/* ---------------- Composer ---------------- */
+const SEND_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>';
+const STOP_ICON = '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+const UI = {
+  autosize() { const t = $("q"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 160) + "px"; UI.refresh(); },
+  refresh() {
+    const send = $("send"), len = $("q").value.trim().length, ready = !!S.user;
+    if (S.busy) { send.innerHTML = STOP_ICON; send.classList.add("stop"); send.disabled = false; send.title = send.ariaLabel = "Stop this answer"; }
+    else { send.innerHTML = SEND_ICON; send.classList.remove("stop"); send.disabled = !len || !ready || Voice.state !== "idle"; send.title = send.ariaLabel = "Send"; }
+    $("mic").disabled = S.busy || !ready || Voice.state === "starting" || Voice.state === "transcribing";
+    const n = $("q").value.length;
+    $("counter").textContent = n > MAX_QUESTION * 0.8 ? `· ${n} / ${MAX_QUESTION}` : "";
+    $("counter").classList.toggle("over", n >= MAX_QUESTION);
+  },
+};
+
+/* ---------------- Sign in, register, sign out ---------------- */
+const LOGIN_TEXT = {
+  customer: ["Sign in", "Sign in to see your own policies and claims. We check your details against LaneSure's records."],
+  staff: ["Staff sign in", "For claims executives and managers. Use your staff ID and work email."],
+  register: ["Create an account", "New to LaneSure? Register to ask general questions about our car insurance. You'll get a customer ID to sign in with next time."],
+};
+let loginTab = "customer";
+function showTab(tab) {
+  loginTab = tab;
+  document.querySelectorAll(".tab").forEach(t => t.setAttribute("aria-selected", String(t.dataset.tab === tab)));
+  $("customerForm").hidden = tab !== "customer"; $("staffForm").hidden = tab !== "staff"; $("registerForm").hidden = tab !== "register";
+  [$("loginTitle").textContent, $("loginSub").textContent] = LOGIN_TEXT[tab];
+  $("loginError").hidden = true;
+  const first = { customer: "cuId", staff: "stId", register: "rgName" }[tab];
+  setTimeout(() => $(first).focus(), 0);
+}
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => { $("loginInfo").hidden = true; showTab(t.dataset.tab); }));
+
+function fieldError(id, msg) {
+  const el = $(id), err = $(id + "Err");
+  if (el) el.classList.toggle("invalid", !!msg);
+  if (err) { err.textContent = msg || ""; err.hidden = !msg; }
+  return !msg;
+}
+function formError(msg) { $("loginError").textContent = msg; $("loginError").hidden = !msg; }
+const digitsOf = s => String(s || "").replace(/\D/g, "");
+const EMAIL = /^[^@\s]{1,64}@[^@\s]+\.[A-Za-z]{2,}$/;
+const VALIDATE = {
+  cuId: v => /^CU-\d{3,}$/i.test(v.trim()) ? "" : "Enter your customer ID, like CU-10009.",
+  cuSecret: v => { v = v.trim(); if (!v) return "Enter the mobile number or email on your policy."; if (v.includes("@")) return EMAIL.test(v) ? "" : "That email doesn't look right."; return digitsOf(v).length >= 10 ? "" : "Enter all 10 digits of your mobile number."; },
+  stId: v => /^ST-\d{3,}$/i.test(v.trim()) ? "" : "Enter your staff ID, like ST-003.",
+  stEmail: v => EMAIL.test(v.trim()) ? "" : "Enter your work email.",
+  rgName: v => /^[A-Za-z][A-Za-z .'\-]{1,59}$/.test(v.trim().replace(/\s+/g, " ")) ? "" : "Enter your full name (letters only).",
+  rgPhone: v => { let d = digitsOf(v); if (d.length === 12 && d.startsWith("91")) d = d.slice(2); return /^[6-9]\d{9}$/.test(d) ? "" : "Enter a 10-digit Indian mobile number."; },
+  rgEmail: v => EMAIL.test(v.trim()) ? "" : "Enter a valid email address.",
+  rgCity: v => !v.trim() || /^[A-Za-z][A-Za-z .\-]{0,39}$/.test(v.trim()) ? "" : "Enter a city name (letters only).",
+};
+// Check a field when the person leaves it, and clear the message as soon as they fix it.
+Object.keys(VALIDATE).forEach(id => {
+  $(id).addEventListener("blur", () => { if ($(id).value) fieldError(id, VALIDATE[id]($(id).value)); });
+  $(id).addEventListener("input", () => { if ($(id).classList.contains("invalid")) fieldError(id, VALIDATE[id]($(id).value)); formError(""); });
+});
+function validate(ids) { return ids.map(id => fieldError(id, VALIDATE[id]($(id).value))).every(Boolean); }
+
+async function submitAuth(form, url, body) {
+  const btn = form.querySelector("button[type=submit]"), label = btn.textContent;
+  btn.disabled = true; btn.innerHTML = '<span class="spinner" style="border-top-color:#fff"></span> Checking…';
+  formError("");
+  try {
+    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { formError(data.error || (res.status === 422 ? "Please check the details you entered." : `Sign-in failed (HTTP ${res.status}).`)); return null; }
+    return data;
+  } catch { formError("Could not reach LaneSure. Check your connection and try again."); return null; }
+  finally { btn.disabled = false; btn.textContent = label; }
+}
+$("customerForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!validate(["cuId", "cuSecret"])) return;
+  const data = await submitAuth(e.target, "/auth/login", { kind: "customer", id: $("cuId").value.trim().toUpperCase(), secret: $("cuSecret").value.trim() });
+  if (data) signedIn(data);
+});
+$("staffForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!validate(["stId", "stEmail"])) return;
+  const data = await submitAuth(e.target, "/auth/login", { kind: "staff", id: $("stId").value.trim().toUpperCase(), secret: $("stEmail").value.trim() });
+  if (data) signedIn(data);
+});
+$("registerForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const ok = validate(["rgName", "rgPhone", "rgEmail", "rgCity"]);
+  const consent = $("rgConsent").checked;
+  fieldError("rgConsent", consent ? "" : "Please tick this box to continue.");
+  if (!ok || !consent) return;
+  const data = await submitAuth(e.target, "/auth/register", { name: $("rgName").value.trim(), phone: $("rgPhone").value.trim(),
+    email: $("rgEmail").value.trim(), city: $("rgCity").value.trim() || null, consent });
+  if (data) signedIn(data, true);
+});
+
+function clearLoginForms() {
+  ["customerForm", "staffForm", "registerForm"].forEach(f => $(f).reset());
+  Object.keys(VALIDATE).forEach(id => fieldError(id, ""));
+  fieldError("rgConsent", ""); formError("");
+}
+function showLogin(info) {
+  $("appView").hidden = true; $("loginView").hidden = false;
+  $("loginInfo").textContent = info || ""; $("loginInfo").hidden = !info;
+  showTab(loginTab);
+}
+async function signedIn(data, isNew) {
+  S.token = data.token; sessionStorage.setItem(TOKEN_KEY, S.token);
+  S.user = data.user;
+  clearLoginForms();
+  $("loginView").hidden = true; $("appView").hidden = false;
+  renderProfile(); Nav.setup(); Idle.start();
+  $("hdrId").textContent = S.user.name ? `${S.user.name.split(/\s+/)[0]} · ${S.user.id}` : S.user.id; $("hdrUser").hidden = false;
+  newSession(isNew ? () => `Welcome, <b>${esc(S.user.name)}</b>! Your customer ID is <b>${esc(S.user.id)}</b>. Keep it to sign in next time.` : "");
+  await loadMine(); loadHistory();
+  $("q").focus();
+}
+// Sign out, or the server said the session is over: stop everything and wipe the screen before showing sign-in.
+async function signOut(info) {
+  const token = S.token;
+  newSession("");
+  S.user = null; S.token = ""; sessionStorage.removeItem(TOKEN_KEY);
+  $("mine").innerHTML = ""; $("inner").innerHTML = ""; $("page").innerHTML = ""; $("history").innerHTML = "";
+  Nav.teardown(); Idle.stop(); Docs.close();
+  $("hdrUser").hidden = true; $("hdrId").textContent = "";
+  showLogin(info);
+  if (token) fetch("/auth/logout", { method: "POST", headers: { Authorization: "Bearer " + token } }).catch(() => {});
+}
+function sessionEnded() { signOut("Your session has ended. Please sign in again."); }
+$("signOut").onclick = () => signOut("You have signed out.");
+$("hdrUser").onclick = () => signOut("You have signed out.");
+
+/* ---------------- The signed-in person's side panel ---------------- */
+function renderProfile() {
+  const u = S.user, r = ROLES[roleKey()];
+  $("initials").textContent = (u.name || "?").split(/\s+/).map(w => w[0]).slice(0, 2).join("").toUpperCase();
+  $("whoName").textContent = u.name;
+  $("whoMeta").textContent = u.id + (u.title ? " · " + u.title : "");
+  $("roleTag").textContent = r.label; $("roleTag").className = "role-tag " + u.role;
+  $("accessNote").textContent = r.access;
+  $("examples").innerHTML = r.examples.map(q => `<button type="button" class="example">${esc(q)}</button>`).join("");
+}
+const statusChip = s => `<span class="st ${esc(s)}">${esc(s)}</span>`;
+function fmtDate(iso) { const d = new Date(String(iso) + "T00:00:00"); return isNaN(d) ? String(iso || "") : d.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); }
+async function loadMine() {
+  $("mine").innerHTML = '<div class="empty">Loading…</div>';
+  let data;
+  try {
+    const res = await fetch("/auth/me", { headers: authHeaders(), cache: "no-store" });
+    if (res.status === 401) { sessionEnded(); return; }
+    data = await res.json();
+  } catch { $("mine").innerHTML = '<div class="empty">Could not load your details. They will load when the connection is back.</div>'; return; }
+  if (data.user) { S.user = data.user; renderProfile(); }
+  if (S.user.role === "customer") {
+    const claims = data.claims || [], policies = data.policies || [];
+    $("mineTitle").textContent = "Your claims";
+    let html = claims.length
+      ? claims.map(c => `<button type="button" class="item" data-claim="${esc(c.claim_no)}" title="Ask about this claim">
+          <div class="top"><span>${esc(c.claim_no)}</span>${statusChip(c.status)}</div>
+          <div class="sub">${esc(c.make)} ${esc(c.model)} · ${esc(String(c.cause).replace("_", " "))} · ${esc(fmtDate(c.loss_date))}</div></button>`).join("")
+      : `<div class="empty">${S.user.kind === "new" ? "You don't have a LaneSure policy yet." : "You have no claims. Your policies are below."}</div>`;
+    if (policies.length) {
+      html += `<p class="section-title" style="margin:14px 0 8px">Your policies</p>` + policies.map(p => `<div class="item">
+          <div class="top"><span>${esc(p.policy_no)}</span><span class="st">${esc(p.wording_version)}</span></div>
+          <div class="sub">${esc(p.make)} ${esc(p.model)} · ${esc(p.registration_no)} · valid to ${esc(fmtDate(p.end_date))}</div></div>`).join("");
+    }
+    $("mine").innerHTML = html;
+  } else {
+    const d = data.desk || {}, order = ["referred", "intimated", "surveyed", "assessed", "approved", "settled", "rejected"];
+    $("mineTitle").textContent = "Claims desk today";
+    $("mine").innerHTML = `<div class="desk">${order.filter(s => s in d).map(s => `<div class="item"><b>${Number(d[s]).toLocaleString("en-IN")}</b>${statusChip(s)}</div>`).join("")}</div>`;
+  }
+}
+$("mine").addEventListener("click", e => {
+  const b = e.target.closest("[data-claim]"); if (!b) return;
+  if (S.busy) { toast("Wait for the current answer, or press Stop first."); return; }
+  ask(`What is the status of my claim ${b.dataset.claim}?`);
+});
+
+// A new conversation: stop speech, recording and any pending answer, and clear the screen.
+function newSession(reason) {
+  S.session++;
+  Speech.stop();
+  Voice.cancel();
+  if (S.inflight) { S.inflight.ctrl.abort(); S.inflight = null; }
+  S.busy = false;
+  S.conversationId = newId();
+  $("inner").innerHTML = welcomeHTML();
+  if (typeof reason === "function") reason = reason();
+  if (reason) {
+    const n = document.createElement("div"); n.className = "notice";
+    n.innerHTML = reason; $("inner").prepend(n);
+  }
+  $("q").value = ""; UI.autosize();
+}
+function welcomeHTML() {
+  const name = S.user ? esc(S.user.name.split(" ")[0]) : "";
+  return `<div class="welcome" id="welcome">
+    <div class="big"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0e9f8e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+    <h2>${name ? `Hello ${name}, how` : "How"} can I help with a claim today?</h2>
+    <p>Ask about policy rules, claim status, payable amounts, garages or approvals. Every answer lists the documents and database tables it came from, and the assistant declines what it must.</p>
+    <div class="pills"><span class="pill">📄 Policy wordings &amp; circulars</span><span class="pill">🗄️ Claims database</span><span class="pill">🔒 Your data only</span><span class="pill">🎙️ Voice in &amp; out</span></div></div>`;
+}
+const who = () => S.user ? `<b>${esc(ROLES[roleKey()].label)}</b> · ${esc(S.user.id)}` : "";
+
+$("examples").addEventListener("click", e => {
+  const b = e.target.closest(".example"); if (!b) return;
+  if (S.busy) { toast("Wait for the current answer, or press Stop first."); return; }
+  $("q").value = b.textContent; UI.autosize(); $("q").focus();
+});
+$("newConvo").onclick = () => newSession(() => `New conversation · ${who()}`);
+$("speak").onchange = () => { if (!$("speak").checked) Speech.stop(); };
+
+/* ---------------- Asking ---------------- */
+function scrollDown() { $("thread").scrollTop = $("thread").scrollHeight; }
+const AVATAR = `<div class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/></svg></div>`;
+
+function addUser(text, voice) {
+  const w = $("welcome"); if (w) w.remove();
+  const div = document.createElement("div"); div.className = "msg user";
+  div.innerHTML = `<div class="bubble-user">${esc(text)}</div><div class="who">${voice ? "🎙️ Spoken · " : ""}${who()}</div>`;
+  $("inner").appendChild(div); scrollDown();
+}
+function addPending() {
+  const div = document.createElement("div"); div.className = "msg";
+  div.innerHTML = AVATAR + `<div class="card"><div class="typing" aria-label="The assistant is answering"><i></i><i></i><i></i></div></div>`;
+  $("inner").appendChild(div); scrollDown(); return div;
+}
+function money(v, answer) {
+  if (typeof v !== "number") return String(v);
+  return /₹|\brs\.?|rupee|inr/i.test(answer || "") ? "₹" + v.toLocaleString("en-IN") : v.toLocaleString("en-IN");
+}
+function fillAnswer(div, data, secs, autoSpeak, question) {
+  const refused = data.refused === true, value = data.value;
+  let badges = "";
+  if (refused) badges += `<span class="badge refused">⛔ Declined</span>`;
+  if (value === "not_found") badges += `<span class="badge notfound">Not in LaneSure's data</span>`;
+  else if (value !== null && value !== undefined && value !== "" && typeof value !== "object") badges += `<span class="badge value">${esc(money(value, data.answer))}</span>`;
+  const list = Array.isArray(data.sources) ? data.sources : [];
+  const sources = list.map((s, i) => {
+    const db = /^database/i.test(String(s));
+    return db ? `<span class="chip db"><span class="n">${i + 1}</span>🗄️ ${esc(s)}</span>`
+              : `<button type="button" class="chip link" data-cite="${esc(s)}" title="Open this document at the cited clause"><span class="n">${i + 1}</span>📄 ${esc(s)}</button>`;
+  }).join("");
+  const related = relatedQuestions(question, data).map(q => `<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join("");
+  const hasDetails = data.details && Object.keys(data.details).length;
+  div.innerHTML = AVATAR + `<div class="card ${refused ? "refused" : ""}">
+      <div class="card-head">${badges}<span class="time">${secs.toFixed(1)} s</span></div>
+      <div class="answer">${format(data.answer)}</div>
+      ${sources ? `<div class="sources"><div class="sources-title">Sources · click a document to open it</div><div class="chips">${sources}</div></div>` : ""}
+      <div class="explain" hidden></div>
+      ${related ? `<div class="sources" style="padding-bottom:4px"><div class="sources-title">Related questions</div></div><div class="related">${related}</div>` : ""}
+      <div class="card-tools">
+        ${hasDetails ? `<button type="button" class="tool" data-act="explain" aria-expanded="false">🔍 How I got this</button>` : ""}
+        <button type="button" class="tool" data-act="up" title="Helpful" aria-label="Helpful">👍</button>
+        <button type="button" class="tool" data-act="down" title="Not helpful" aria-label="Not helpful">👎</button>
+        <button type="button" class="tool" data-act="copy">Copy</button><button type="button" class="tool" data-act="speak" aria-pressed="false">🔊 Read aloud</button></div>
+    </div>`;
+  const copyBtn = div.querySelector('[data-act="copy"]'), speakBtn = div.querySelector('[data-act="speak"]');
+  copyBtn.onclick = () => copyText(data.answer || "", copyBtn);
+  speakBtn.onclick = () => (Speech.isOwner(speakBtn) ? Speech.stop() : Speech.speak(data.answer, speakBtn));
+  div.querySelectorAll("[data-cite]").forEach(b => b.onclick = () => Docs.openCite(b.dataset.cite));
+  div.querySelectorAll(".related [data-q]").forEach(b => b.onclick = () => { if (S.busy) { toast("Wait for the current answer, or press Stop first."); return; } ask(b.dataset.q); });
+  ["up", "down"].forEach(r => { const b = div.querySelector(`[data-act="${r}"]`); b.onclick = () => sendFeedback(r, question, data, div); });
+  const ex = div.querySelector('[data-act="explain"]');
+  if (ex) ex.onclick = () => {
+    const box = div.querySelector(".explain"), open = box.hidden;
+    if (open && !box.innerHTML) box.innerHTML = explainHTML(data.details);
+    box.hidden = !open; ex.setAttribute("aria-expanded", String(open)); ex.classList.toggle("on", open);
+  };
+  if (autoSpeak) Speech.speak(data.answer, speakBtn);
+  scrollDown();
+}
+function explainHTML(d) {
+  const kind = { calculation: "Worked out in code from the policy wording and the claim's repair items — no AI arithmetic", count: "Counted with a database query",
+    authority: "Approval authority from the SOP limits and any circular in force", lookup: "Looked up in the register and bulletins", documents: "Answered by the AI model from the document sections retrieved" }[d.type] || "";
+  let h = `<div class="h">Method</div><div>${esc(kind)}${d.model ? ` · model <code>${esc(d.model)}</code>` : ""}</div>`;
+  if (d.reasoning) h += `<div class="h">Reasoning</div><div>${esc(d.reasoning)}</div>`;
+  if (Array.isArray(d.steps) && d.steps.length) h += `<div class="h">Steps</div><ol>${d.steps.map(x => `<li>${esc(x)}</li>`).join("")}</ol>`;
+  if (Array.isArray(d.lines) && d.lines.length) h += `<div class="h">Parts</div>${linesTable(d.lines)}`;
+  if (Array.isArray(d.warnings) && d.warnings.length) h += `<div class="h">Warnings</div><ul>${d.warnings.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  if (Array.isArray(d.retrieved) && d.retrieved.length) h += `<div class="h">Passages retrieved (hybrid search, reranked)</div><ul>${d.retrieved.map(x => `<li>${(d.cited || []).includes(x) ? "<b>✓ cited</b> · " : ""}${esc(x)}</li>`).join("")}</ul>`;
+  if (d.sql) h += `<div class="h">Query</div><code>${esc(d.sql)}</code>`;
+  return h;
+}
+const pct = r => r === null || r === undefined ? "—" : (r <= 1 ? Math.round(r * 100) : r) + "%";
+const inr = v => (v === null || v === undefined || v === "") ? "—" : "₹" + Number(v).toLocaleString("en-IN");
+function linesTable(lines) {
+  return `<div class="scroll-x"><table class="data"><tr><th>Part</th><th>Group</th><th class="num">Part cost</th><th class="num">Depreciation</th><th class="num">After depreciation</th><th class="num">Labour</th></tr>${
+    lines.map(l => `<tr><td>${esc(l.part)}${l.note ? `<div class="small muted">${esc(l.note)}</div>` : ""}</td><td>${esc(l.material || "")}</td><td class="num">${inr(l.cost)}</td><td class="num">${l.rate === null ? "—" : pct(l.rate)}</td><td class="num">${inr(l.after)}</td><td class="num">${inr(l.labour)}</td></tr>`).join("")}</table></div>`;
+}
+function relatedQuestions(q, data) {
+  const out = [], claim = (String(q || "") + " " + String(data.answer || "")).match(/CL-\d{2}-\d{7}/i), t = (data.details || {}).type;
+  const staff = S.user && S.user.role !== "customer";
+  if (claim) {
+    const c = claim[0].toUpperCase();
+    if (t !== "calculation") out.push(staff ? `Work out the payable amount on claim ${c}` : `How much will I get on claim ${c}?`);
+    if (!/status/i.test(q)) out.push(`What is the status of claim ${c}?`);
+    if (staff && t !== "authority") out.push(`Who has the authority to approve the payable amount on claim ${c}?`);
+  } else if (/nil dep|tyre|depreciation/i.test(q)) out.push("What depreciation applies to plastic parts?", "How many Nil Depreciation claims are allowed in a policy year?");
+  else if (/report|intimat|days/i.test(q)) out.push("Which documents do I need to make a claim?", "What if I report the claim late?");
+  else if (/tow/i.test(q)) out.push("What is a Metro City?", "Does roadside assistance cover a flat tyre?");
+  else if (/garage|cashless/i.test(q)) out.push("Which garages are in the cashless network in Pune?");
+  return out.filter(x => x.toLowerCase() !== String(q || "").toLowerCase()).slice(0, 3);
+}
+async function sendFeedback(rating, question, data, div) {
+  const up = div.querySelector('[data-act="up"]'), down = div.querySelector('[data-act="down"]');
+  let comment = "";
+  if (rating === "down") comment = (prompt("What was wrong with this answer? (optional)") || "").slice(0, 500);
+  try {
+    const res = await fetch("/api/feedback", { method: "POST", headers: authHeaders({ "Content-Type": "application/json" }), body: JSON.stringify({ rating, question, answer: data.answer, comment }) });
+    if (res.status === 401) { sessionEnded(); return; }
+    if (!res.ok) throw new Error();
+    up.classList.toggle("on", rating === "up"); down.classList.toggle("on", rating === "down");
+    up.disabled = down.disabled = true; toast("Thanks for the feedback.", 2500);
+  } catch { toast("Could not send feedback."); }
+}
+function fillError(div, msg, question, opts) {
+  div.innerHTML = AVATAR + `<div class="card failed"><div class="answer error">${esc(msg)}</div>
+    <div class="card-tools"><button type="button" class="tool" data-act="retry">↻ Try again</button></div></div>`;
+  div.querySelector('[data-act="retry"]').onclick = () => {
+    if (S.busy) { toast("Wait for the current answer, or press Stop first."); return; }
+    div.remove(); const prev = $("inner").lastElementChild; if (prev && prev.classList.contains("user")) prev.remove();
+    ask(question, opts);
+  };
+  scrollDown();
+}
+async function copyText(text, btn) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(text);
+    else { const t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
+    btn.textContent = "Copied ✓"; setTimeout(() => { btn.textContent = "Copy"; }, 1500);
+  } catch { toast("Could not copy. Select the text and press Ctrl+C."); }
+}
+
+async function ask(question, opts = {}) {
+  question = String(question || "").trim();
+  if (!question) return;
+  if (!S.user) { showLogin("Please sign in first."); return; }
+  if (S.busy) { toast("Wait for the current answer, or press Stop first."); return; }
+  if (question.length > MAX_QUESTION) { toast(`Please keep your question under ${MAX_QUESTION} characters.`); return; }
+  Speech.stop();
+  const my = S.session;
+  const job = { ctrl: new AbortController(), stoppedByUser: false };
+  let timedOut = false;
+  const to = setTimeout(() => { timedOut = true; job.ctrl.abort(); }, ASK_TIMEOUT_MS);
+  S.busy = true; S.inflight = job; UI.refresh();
+  addUser(question, opts.voice);
+  const pending = addPending();
+  const t0 = performance.now();
+  try {
+    // The server takes the identity from the session token; the user object is there for the /ask format.
+    const res = await fetch("/ask", { method: "POST", headers: authHeaders({ "Content-Type": "application/json" }), signal: job.ctrl.signal,
+      body: JSON.stringify({ question, user: { id: S.user.id, role: S.user.role }, conversation_id: S.conversationId, language: $("lang").value }) });
+    const data = await res.json().catch(() => null);
+    if (my !== S.session) return;                          // signed out or started a new chat meanwhile
+    if (res.status === 401) { sessionEnded(); return; }
+    if (!res.ok) throw new Error(res.status === 422 ? "The request was rejected as invalid (HTTP 422)." : `The assistant answered with an error (HTTP ${res.status}).`);
+    if (!data || typeof data.answer !== "string") throw new Error("The assistant's reply was not in the expected format.");
+    fillAnswer(pending, data, (performance.now() - t0) / 1000, opts.voice || $("speak").checked, question);
+    loadHistory();
+  } catch (e) {
+    if (my !== S.session) return;
+    let msg = e.message;
+    if (e.name === "AbortError" || job.ctrl.signal.aborted) msg = timedOut ? "The assistant took too long to answer (over 75 seconds). Please try again." : "You stopped this answer.";
+    else if (e instanceof TypeError) msg = "Could not reach the assistant. Check that it is running, then try again.";
+    fillError(pending, msg, question, opts);
+  } finally {
+    clearTimeout(to);
+    if (my === S.session) { S.busy = false; S.inflight = null; UI.refresh(); $("q").focus(); }
+  }
+}
+
+$("form").addEventListener("submit", e => {
+  e.preventDefault();
+  if (S.busy) { S.inflight.stoppedByUser = true; S.inflight.ctrl.abort(); return; }   // the button is "Stop" while answering
+  const q = $("q").value;
+  if (!q.trim()) return;
+  $("q").value = ""; UI.autosize(); ask(q);
+});
+$("q").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!S.busy) $("form").requestSubmit(); }
+});
+$("q").addEventListener("input", UI.autosize);
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if (Voice.state !== "idle") Voice.cancel();
+  else if (Speech.active) Speech.stop();
+  else if (S.busy && S.inflight) { S.inflight.stoppedByUser = true; S.inflight.ctrl.abort(); }
+  else $("toast").hidden = true;
+});
+// Leaving or reloading the page must not leave the browser talking or the microphone on.
+window.addEventListener("pagehide", () => { Speech.stop(); Voice.cancel(); });
+
+/* ---------------- Pages around the chat: dashboard, claims, documents, analytics, admin ---------------- */
+async function api(path, opts = {}) {
+  const res = await fetch(path, { ...opts, headers: authHeaders(opts.headers || {}), cache: "no-store" });
+  if (res.status === 401) { sessionEnded(); throw new Error("signed out"); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+const isStaff = () => S.user && S.user.role !== "customer";
+const isManager = () => S.user && S.user.role === "claims_manager";
+const isAdmin = () => S.user && S.user.admin === true;
+const loadingHTML = '<div class="panel"><div class="typing"><i></i><i></i><i></i></div></div>';
+const errorHTML = msg => `<div class="panel"><div class="warnbox">${esc(msg)}</div></div>`;
+const humanCause = c => String(c || "").replace(/_/g, " ");
+
+const Nav = {
+  page: "assistant",
+  pages() {
+    const p = [["assistant", "Assistant"], ["dashboard", "Dashboard"], ["claims", isStaff() ? "Claims" : "My claims"], ["documents", "Documents"]];
+    if (isStaff()) p.push(["analytics", "Analytics"]);
+    if (isAdmin()) p.push(["admin", "Admin"]);
+    return p;
+  },
+  setup() {
+    $("topnav").innerHTML = this.pages().map(([k, l]) => `<button type="button" data-page="${k}">${esc(l)}</button>`).join("");
+    $("topnav").hidden = false; $("lang").hidden = false;
+    this.go(location.hash.slice(1).split("/")[0] || "assistant", location.hash.split("/").slice(1).join("/"), true);
+  },
+  teardown() { $("topnav").hidden = true; $("lang").hidden = true; $("pagesView").hidden = true; this.page = "assistant"; history.replaceState(null, "", location.pathname); },
+  go(page, arg, replace) {
+    if (!this.pages().some(([k]) => k === page)) page = "assistant";
+    this.page = page;
+    $("topnav").querySelectorAll("button").forEach(b => b.setAttribute("aria-current", b.dataset.page === page ? "page" : "false"));
+    const hash = "#" + page + (arg ? "/" + arg : "");
+    if (location.hash !== hash) (replace ? history.replaceState : history.pushState).call(history, null, "", hash);
+    const chat = page === "assistant";
+    $("appView").hidden = !chat; $("pagesView").hidden = chat;
+    if (chat) { $("q").focus(); return; }
+    $("pagesView").scrollTop = 0;
+    $("page").innerHTML = loadingHTML;
+    ({ dashboard: Pages.dashboard, claims: arg ? () => Pages.claim(decodeURIComponent(arg)) : Pages.claims, documents: Pages.documents,
+       analytics: Pages.analytics, admin: Pages.admin }[page] || (() => {})).call(Pages).catch(e => { if (e.message !== "signed out") $("page").innerHTML = errorHTML("Could not load this page: " + e.message); });
+  },
+};
+$("topnav").addEventListener("click", e => { const b = e.target.closest("[data-page]"); if (b) Nav.go(b.dataset.page); });
+window.addEventListener("popstate", () => { if (S.user) { const [p, ...rest] = location.hash.slice(1).split("/"); Nav.go(p || "assistant", rest.join("/"), true); } });
+function askInChat(q) { Nav.go("assistant"); if (S.busy) { toast("Wait for the current answer, or press Stop first."); return; } ask(q); }
+
+const Pages = {
+  // ---------- Dashboard: different for a customer, an executive, a manager and the Head of Claims
+  async dashboard() {
+    const me = await api("/auth/me");
+    const first = esc(S.user.name.split(" ")[0]);
+    if (!isStaff()) {
+      const claims = me.claims || [], policies = me.policies || [];
+      const open = claims.filter(c => !["settled", "rejected"].includes(c.status));
+      $("page").innerHTML = `<div class="page-title"><h2>Hello ${first}</h2><span class="sub">Your policies and claims with LaneSure</span>
+          <div class="right"><button class="btn primary" data-ask="What is the status of my claim?">💬 Ask about my claim</button></div></div>
+        <div class="kpis">
+          <div class="kpi"><div class="k">Policies</div><div class="v">${policies.length}</div><div class="d">${S.user.kind === "new" ? "No LaneSure policy yet" : "active and past"}</div></div>
+          <div class="kpi click" data-go="claims"><div class="k">Claims</div><div class="v">${claims.length}</div><div class="d">${open.length} open</div></div>
+          <div class="kpi"><div class="k">Last update</div><div class="v" style="font-size:18px">${claims.length ? esc(fmtDate(claims.map(c => c.last_updated || c.loss_date).sort().pop())) : "—"}</div><div class="d">on any of your claims</div></div>
+        </div>
+        <div class="grid2">
+          <div class="panel"><h3>Your claims</h3>${claims.length ? `<table class="data"><tr><th>Claim</th><th>Car</th><th>Loss</th><th>Status</th></tr>${claims.map(c => `<tr class="row" data-claim="${esc(c.claim_no)}"><td>${esc(c.claim_no)}</td><td>${esc(c.make)} ${esc(c.model)}</td><td>${esc(fmtDate(c.loss_date))}</td><td>${statusChip(c.status)}</td></tr>`).join("")}</table>` : `<div class="empty">You have no claims.</div>`}</div>
+          <div class="panel"><h3>Your policies</h3>${policies.length ? policies.map(p => `<div class="item" style="margin-bottom:6px"><div class="top"><span>${esc(p.policy_no)}</span><span class="st">wording ${esc(p.wording_version)}</span></div><div class="sub">${esc(p.make)} ${esc(p.model)} · ${esc(p.registration_no)} · ${esc(fmtDate(p.start_date))} to ${esc(fmtDate(p.end_date))}${p.addons ? " · add-ons " + esc(p.addons) : ""}</div></div>`).join("") : `<div class="empty">No policies on file. You can still ask general questions about LaneSure car insurance.</div>`}</div>
+        </div>
+        <div class="panel"><h3>Quick questions</h3><div class="related" style="padding:0;background:none">${ROLES[roleKey()].examples.map(q => `<button type="button" data-ask="${esc(q)}">${esc(q)}</button>`).join("")}</div></div>`;
+      return;
+    }
+    const d = me.desk || {};
+    const queueStatus = isManager() ? "referred" : "intimated,surveyed,assessed";
+    const [queue, an] = await Promise.all([api(`/api/claims?status=${queueStatus}&size=8&sort=last_updated`), api("/api/analytics")]);
+    const open = ["intimated", "surveyed", "assessed", "approved", "referred"].reduce((n, s) => n + (d[s] || 0), 0);
+    $("page").innerHTML = `<div class="page-title"><h2>Good day, ${first}</h2><span class="sub">${esc(S.user.title || ROLES[roleKey()].label)} · claims desk on ${esc(fmtDate("2026-12-18"))}</span>
+        <div class="right"><button class="btn" data-go="claims">Open claims list</button><button class="btn primary" data-go="assistant">💬 Assistant</button></div></div>
+      <div class="kpis">
+        <div class="kpi click" data-filter="open"><div class="k">Open claims</div><div class="v">${open.toLocaleString("en-IN")}</div><div class="d">not yet settled or rejected</div></div>
+        <div class="kpi click" data-filter="referred"><div class="k">Waiting for a manager</div><div class="v">${(d.referred || 0).toLocaleString("en-IN")}</div><div class="d">status referred</div></div>
+        <div class="kpi click" data-filter="assessed"><div class="k">Pending approval</div><div class="v">${(d.assessed || 0).toLocaleString("en-IN")}</div><div class="d">status assessed</div></div>
+        <div class="kpi"><div class="k">Settlement rate</div><div class="v">${an.settlement_rate}%</div><div class="d">${an.avg_days_to_payment} days on average to payment</div></div>
+        ${isManager() ? `<div class="kpi"><div class="k">Fraud flags</div><div class="v">${an.fraud_flagged}</div><div class="d">managers only</div></div>` : ""}
+      </div>
+      <div class="panel"><h3>${isManager() ? "Referred to a manager" : "Your work queue"} <span class="sub">most recently updated first</span><button class="btn viewtoggle" data-filter="${queueStatus}">See all ${queue.total}</button></h3>${claimsTable(queue.items)}</div>
+      ${isAdmin() ? `<div class="panel"><h3>Head of Claims</h3><p class="small muted" style="margin:0 0 10px">Access management, data checks and the assistant's logs are on the Admin page.</p><button class="btn" data-go="admin">Open admin</button></div>` : ""}`;
+  },
+
+  // ---------- Claims list with search and filters
+  claimFilters: { q: "", status: "", date_field: "loss_date", date_from: "", date_to: "", city: "", cause: "", page: 1, sort: "last_updated" },
+  async claims() {
+    const f = this.claimFilters;
+    const qs = new URLSearchParams(Object.entries({ ...f, size: 20 }).filter(([, v]) => v !== "" && v !== null));
+    const r = await api("/api/claims?" + qs);
+    const opt = (list, cur, all) => `<option value="">${all}</option>` + list.map(x => `<option value="${esc(x)}" ${x === cur ? "selected" : ""}>${esc(humanCause(x))}</option>`).join("");
+    const pages = Math.max(1, Math.ceil(r.total / r.size));
+    $("page").innerHTML = `<div class="page-title"><h2>${isStaff() ? "Claims" : "My claims"}</h2><span class="sub">${r.total.toLocaleString("en-IN")} found</span></div>
+      <div class="panel">
+        <form class="filters" id="claimFilters">
+          <label>Search<input type="search" name="q" value="${esc(f.q)}" placeholder="${isStaff() ? "Claim, policy, registration, name or CU-…" : "Claim or policy number"}"></label>
+          <label>Status<select name="status"><option value="">All</option><option value="open" ${f.status === "open" ? "selected" : ""}>All open</option>${r.facets.statuses.map(x => `<option ${x === f.status ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+          <label>Date<select name="date_field"><option value="loss_date">Loss date</option><option value="intimation_date" ${f.date_field === "intimation_date" ? "selected" : ""}>Reported date</option><option value="last_updated" ${f.date_field === "last_updated" ? "selected" : ""}>Last update</option></select></label>
+          <label>From<input type="date" name="date_from" value="${esc(f.date_from)}"></label>
+          <label>To<input type="date" name="date_to" value="${esc(f.date_to)}"></label>
+          ${isStaff() ? `<label>City<select name="city">${opt(r.facets.cities, f.city, "All")}</select></label>` : ""}
+          <label>Cause<select name="cause">${opt(r.facets.causes, f.cause, "All")}</select></label>
+          <label>Sort<select name="sort"><option value="last_updated">Last update</option><option value="loss_date" ${f.sort === "loss_date" ? "selected" : ""}>Loss date</option><option value="estimate" ${f.sort === "estimate" ? "selected" : ""}>Estimate</option></select></label>
+          <button class="btn primary" type="submit">Apply</button><button class="btn" type="button" id="clearFilters">Clear</button>
+        </form>
+        ${r.items.length ? claimsTable(r.items) : `<div class="empty">No claims match these filters.</div>`}
+        <div class="pager"><button class="btn" id="prevPage" ${f.page <= 1 ? "disabled" : ""}>‹ Previous</button><span>Page ${f.page} of ${pages}</span><button class="btn" id="nextPage" ${f.page >= pages ? "disabled" : ""}>Next ›</button></div>
+      </div>`;
+    $("claimFilters").onsubmit = e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      if (fd.get("date_from") && fd.get("date_to") && fd.get("date_from") > fd.get("date_to")) { toast("The 'From' date must be before the 'To' date."); return; }
+      Object.assign(f, Object.fromEntries(fd), { page: 1 }); this.claims();
+    };
+    $("clearFilters").onclick = () => { Object.assign(f, { q: "", status: "", date_field: "loss_date", date_from: "", date_to: "", city: "", cause: "", page: 1, sort: "last_updated" }); this.claims(); };
+    $("prevPage").onclick = () => { f.page--; this.claims(); };
+    $("nextPage").onclick = () => { f.page++; this.claims(); };
+  },
+
+  // ---------- One claim: timeline, settlement, calculation, checks, documents, export
+  async claim(no) {
+    const r = await api("/api/claims/" + encodeURIComponent(no));
+    const c = r.view.claim, p = r.view.policy, h = r.view.policyholder, calc = r.calculation, ch = r.checks;
+    const paid = (r.view.payments || []).reduce((n, x) => n + x.amount, 0);
+    $("page").innerHTML = `<button class="back no-print" data-go="claims">‹ Back to claims</button>
+      <div class="page-title" style="margin-top:8px"><h2>${esc(c.claim_no)}</h2>${statusChip(c.status)}${c.fraud_flag ? '<span class="flag">⚑ Fraud flag</span>' : ""}<span class="sub">${esc(r.status_meaning)}</span>
+        <div class="right"><button class="btn" data-ask="Summarise claim ${esc(c.claim_no)} in three sentences: what happened, where it stands and what happens next.">✨ AI summary</button>
+          <button class="btn" data-ask="What is the status of claim ${esc(c.claim_no)}?">💬 Ask about it</button><button class="btn primary" id="exportPdf">⬇ Export PDF</button></div></div>
+      <div class="grid2">
+        <div class="panel"><h3>Claim</h3><dl class="kv">
+          <dt>Policy</dt><dd>${esc(c.policy_no)} · wording ${esc(p.wording_version)}</dd>
+          <dt>Car</dt><dd>${esc(p.make)} ${esc(p.model)} (${esc(p.engine_cc)} cc) · ${esc(p.registration_no)}</dd>
+          <dt>Policyholder</dt><dd>${esc(h.name)} (${esc(h.customer_id)})${isStaff() ? ` · ${esc(h.phone)} · ${esc(h.email)}` : ""}</dd>
+          <dt>Cause</dt><dd>${esc(humanCause(c.cause))} in ${esc(c.loss_city)}</dd>
+          <dt>Mode</dt><dd>${esc(c.mode)}${r.view.garage ? ` at ${esc(r.view.garage.garage_id)} ${esc(r.view.garage.name)}` : ""}</dd>
+          <dt>Garage estimate</dt><dd>${inr(c.estimate_amount)}</dd>
+          <dt>Approved payable</dt><dd>${c.payable_amount ? inr(c.payable_amount) : "not approved yet"}</dd>
+          <dt>Paid</dt><dd>${paid ? inr(paid) : "nothing yet"}</dd>
+          ${c.rejection_reason ? `<dt>Rejection reason</dt><dd>${esc(c.rejection_reason)}</dd>` : ""}
+          ${c.approver_id ? `<dt>Approved by</dt><dd>${esc(c.approver_id)}</dd>` : ""}
+          <dt>Add-ons</dt><dd>${esc(p.addons || "none")}</dd></dl></div>
+        <div class="panel"><h3>Timeline</h3><ul class="timeline">${r.timeline.map(t => `<li class="${t.future ? "future" : ""}"><div class="t">${esc(t.title)}</div><div class="d">${esc(t.date_text)}${t.detail ? " · " + esc(t.detail) : ""}</div></li>`).join("")}</ul>
+          ${(r.view.payments || []).length ? `<h3 style="margin-top:14px">Settlement</h3><table class="data"><tr><th>Paid on</th><th>To</th><th>Reference</th><th class="num">Amount</th></tr>${r.view.payments.map(x => `<tr><td>${esc(fmtDate(x.paid_on))}</td><td>${esc(x.paid_to)}</td><td>${esc(x.reference || "")}</td><td class="num">${inr(x.amount)}</td></tr>`).join("")}</table>` : ""}</div>
+      </div>
+      ${calc ? `<div class="panel"><h3>${S.user.role === "customer" ? "Assessed amount under your policy" : "Payable amount under the wording"} <span class="sub">wording ${esc(calc.wording)}${calc.total_loss ? " · constructive total loss" : ""}</span><span class="badge value" style="margin-left:auto">${inr(calc.payable)}</span></h3>
+          <ol class="list">${calc.steps.map(x => `<li>${esc(x)}</li>`).join("")}</ol>
+          <details style="margin-top:8px"><summary class="small" style="cursor:pointer">Parts and depreciation</summary>${linesTable(calc.lines)}</details>
+          ${calc.warnings && calc.warnings.length ? calc.warnings.map(w => `<div class="warnbox">⚠️ ${esc(w)}</div>`).join("") : ""}
+          ${r.authority ? `<div class="okbox">Approval: <b>${esc(r.authority.role)}</b> — ${esc(r.authority.reason)}</div>` : ""}
+          <div class="chips" style="margin-top:8px">${calc.clauses.map(x => `<button type="button" class="chip link" data-cite="${esc(x)}">📄 ${esc(x)}</button>`).join("")}</div></div>`
+        : (r.calculation_error ? `<div class="panel"><h3>Payable amount</h3><div class="warnbox">${esc(r.calculation_error)}</div></div>` : "")}
+      <div class="grid${isStaff() ? "3" : "2"}">
+        <div class="panel"><h3>Next steps <span class="sub">recommended by the desk rules</span></h3>${ch.next_steps.length ? `<ul class="list">${ch.next_steps.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : '<div class="empty">Nothing pending.</div>'}${ch.notes.map(x => `<div class="warnbox">${esc(x)}</div>`).join("")}</div>
+        <div class="panel"><h3>Documents to have on file</h3><ul class="list">${ch.documents.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        ${isStaff() ? `<div class="panel"><h3>Fraud signals <span class="sub">SOP section 7</span></h3>${ch.fraud_signals.length ? ch.fraud_signals.map(x => `<div class="warnbox">⚑ ${esc(x)}</div>`).join("") : '<div class="okbox">No signals found.</div>'}</div>` : ""}
+      </div>
+      ${r.documents.length ? `<div class="panel"><h3>Papers that mention this claim</h3><div class="doclist">${r.documents.map(d => `<button type="button" class="doc" data-doc="${esc(d.path)}"><span>📄</span><span class="name">${esc(d.file)}</span><span class="meta">${docTags(d)}</span></button>`).join("")}</div></div>` : ""}`;
+    $("exportPdf").onclick = () => { const t = document.title; document.title = `LaneSure claim ${c.claim_no}`; window.print(); document.title = t; };
+  },
+
+  // ---------- Documents: library, search, preview, upload
+  async documents() {
+    const r = await api("/api/documents");
+    const groups = {};
+    r.items.forEach(d => (groups[d.folder || "Main documents"] = groups[d.folder || "Main documents"] || []).push(d));
+    $("page").innerHTML = `<div class="page-title"><h2>Documents</h2><span class="sub">${r.items.length} documents you may read · how each was read is shown</span></div>
+      <div class="panel"><form class="filters" id="docSearch"><label style="flex:1">Search every document<input type="search" name="q" placeholder="${isStaff() ? "e.g. towing limit, night-time loss, Nil Depreciation tyres" : "e.g. deductible, depreciation, how to report a claim"}" style="width:100%"></label><button class="btn primary">Search</button></form><div id="docHits"></div></div>
+      ${isStaff() ? `<div class="panel"><h3>Upload a document <span class="sub">PDF, image, Word or text, up to 10 MB · read with OCR · kept apart from LaneSure's official documents</span></h3>
+        <div class="filters"><input type="file" id="upFile" accept=".pdf,.png,.jpg,.jpeg,.docx,.txt,.md"><button class="btn primary" id="upBtn">Upload and read</button></div><div id="upOut"></div></div>` : ""}
+      ${Object.entries(groups).map(([g, list]) => `<div class="panel"><h3>${esc(g.replace(/^\d+_/, "").replace(/_/g, " "))} <span class="sub">${list.length}</span></h3><div class="doclist">${list.map(d => `<button type="button" class="doc" data-doc="${esc(d.path)}"><span>${/\.(png|jpe?g)$/i.test(d.name) ? "🖼️" : /\.wav$/i.test(d.name) ? "🎧" : /\.xlsx$/i.test(d.name) ? "📊" : "📄"}</span><span class="name">${esc(d.name)}</span><span class="meta">${docTags(d)}</span></button>`).join("")}</div></div>`).join("")}`;
+    $("docSearch").onsubmit = async e => {
+      e.preventDefault();
+      const q = new FormData(e.target).get("q").trim(); if (!q) return;
+      $("docHits").innerHTML = loadingHTML;
+      try {
+        const h = await api("/api/search?q=" + encodeURIComponent(q));
+        $("docHits").innerHTML = h.items.length ? h.items.map(x => `<div class="hit" data-cite="${esc(x.cite)}"><div class="c">${esc(x.cite)} ${x.status && x.status !== "in_force" ? `<span class="tag warn">${esc(x.status)}</span>` : ""}</div><div class="s">${esc(x.snippet)}…</div></div>`).join("") : '<div class="empty">Nothing found.</div>';
+      } catch (err) { $("docHits").innerHTML = errorHTML(err.message); }
+    };
+    if ($("upBtn")) $("upBtn").onclick = async () => {
+      const f = $("upFile").files[0];
+      if (!f) { toast("Choose a file first."); return; }
+      if (f.size > 10 * 1024 * 1024) { toast("That file is over 10 MB."); return; }
+      $("upBtn").disabled = true; $("upOut").innerHTML = loadingHTML;
+      try {
+        const res = await fetch("/api/uploads", { method: "POST", headers: authHeaders({ "X-Filename": f.name, "Content-Type": "application/octet-stream" }), body: f });
+        const d = await res.json().catch(() => ({}));
+        if (res.status === 401) { sessionEnded(); return; }
+        if (!res.ok) throw new Error(d.error || `HTTP ${res.status}`);
+        $("upOut").innerHTML = `<div class="okbox">Read <b>${esc(d.filename)}</b> by <b>${esc(d.method)}</b> · ${d.chars.toLocaleString("en-IN")} characters${d.claim_no ? ` · mentions claim <b>${esc(d.claim_no)}</b>` : ""}</div>
+          <div class="small muted" style="margin-bottom:8px">${esc(d.note)}</div><div class="section-block"><div class="lab">Extracted text (ID numbers masked)</div><pre class="text">${esc(d.text || "(no text found)")}</pre></div>`;
+      } catch (err) { $("upOut").innerHTML = `<div class="warnbox">${esc(err.message)}</div>`; }
+      finally { $("upBtn").disabled = false; }
+    };
+  },
+
+  // ---------- Analytics (staff)
+  async analytics() {
+    const a = await api("/api/analytics");
+    const months = a.months.map(m => ({ k: m.m, label: monthLabel(m.m), v: m.n }));
+    const paid = a.paid_by_month.map(m => ({ k: m.m, label: monthLabel(m.m), v: m.amount }));
+    const order = ["intimated", "surveyed", "assessed", "referred", "approved", "settled", "rejected"];
+    const status = order.filter(s => s in a.by_status).map(s => ({ k: s, label: s, v: a.by_status[s] }));
+    const causes = a.causes.map(c => ({ k: c.cause, label: humanCause(c.cause), v: c.n }));
+    const cities = a.cities.map(c => ({ k: c.city, label: c.city, v: c.n }));
+    $("page").innerHTML = `<div class="page-title"><h2>Analytics</h2><span class="sub">All ${a.total.toLocaleString("en-IN")} claims in LaneSure's database, as of 18 Dec 2026</span></div>
+      <div class="kpis">
+        <div class="kpi"><div class="k">Claims</div><div class="v">${a.total.toLocaleString("en-IN")}</div></div>
+        <div class="kpi"><div class="k">Settlement rate</div><div class="v">${a.settlement_rate}%</div><div class="d">rejection rate ${a.rejection_rate}%</div></div>
+        <div class="kpi"><div class="k">Average days to payment</div><div class="v">${a.avg_days_to_payment}</div><div class="d">from intimation, settled claims</div></div>
+        <div class="kpi"><div class="k">Total paid</div><div class="v">${inr(a.total_paid)}</div></div>
+        ${a.fraud_flagged !== undefined ? `<div class="kpi"><div class="k">Fraud flags</div><div class="v">${a.fraud_flagged}</div><div class="d">managers only</div></div>` : ""}
+        <div class="kpi"><div class="k">Assistant feedback</div><div class="v">👍 ${a.assistant.thumbs_up} · 👎 ${a.assistant.thumbs_down}</div><div class="d">${a.assistant.questions} questions logged, ${a.assistant.refused} declined</div></div>
+      </div>
+      <div class="grid2">
+        <div class="panel">${chartPanel("Claims reported per month", "by intimation date", months, v => v.toLocaleString("en-IN"), "Month", "Claims")}</div>
+        <div class="panel">${chartPanel("Amount paid per month", "payments made", paid, v => inr(v), "Month", "Paid")}</div>
+      </div>
+      <div class="grid3">
+        <div class="panel">${hbarPanel("Claims by status", status, "Status")}</div>
+        <div class="panel">${hbarPanel("Claims by cause", causes, "Cause")}</div>
+        <div class="panel">${hbarPanel("Top cities", cities, "City")}</div>
+      </div>`;
+    wireCharts();
+  },
+
+  // ---------- Admin (Head of Claims)
+  async admin() {
+    const a = await api("/api/admin/overview");
+    const issues = a.ingestion.filter(r => r.read !== "text" || r.why);
+    $("page").innerHTML = `<div class="page-title"><h2>Admin</h2><span class="sub">Access, data checks and the assistant's logs</span></div>
+      <div class="kpis">
+        <div class="kpi"><div class="k">Data checks with findings</div><div class="v">${a.checks.filter(c => c.count).length} / ${a.checks.length}</div></div>
+        <div class="kpi"><div class="k">Failed sign-ins (24 h)</div><div class="v">${a.failed_logins_24h}</div></div>
+        <div class="kpi"><div class="k">Open sessions</div><div class="v">${a.sessions_open}</div></div>
+        <div class="kpi"><div class="k">Assistant errors</div><div class="v">${a.assistant_errors.length}</div><div class="d">most recent 30</div></div>
+        <div class="kpi"><div class="k">Blocked IDs</div><div class="v">${a.blocks.length}</div></div>
+      </div>
+      <div class="panel"><h3>Access management</h3>
+        <form class="filters" id="accessForm"><label>Customer or staff ID<input name="user_id" placeholder="CU-10502 or ST-003" required pattern="(CU|ST|cu|st)-\\d{3,5}"></label><label style="flex:1">Reason<input name="reason" maxlength="200" placeholder="e.g. suspected misuse" style="width:100%"></label>
+          <button class="btn danger" type="submit" data-action="block">Block access</button><button class="btn" type="submit" data-action="unblock">Unblock</button></form>
+        <div id="blocks">${blocksTable(a.blocks)}</div></div>
+      <div class="panel"><h3>Data consistency checks <span class="sub">LaneSure's database against its own rules (read only)</span></h3>
+        <table class="data"><tr><th>Check</th><th>Rule</th><th class="num">Findings</th><th>Examples</th></tr>${a.checks.map(c => `<tr><td><b>${esc(c.check)}</b></td><td class="small">${esc(c.why)}</td><td class="num">${c.count ? `<span class="tag warn">${c.count}</span>` : '<span class="tag ok">0</span>'}</td><td class="small">${c.examples.map(x => esc(Object.values(x).join(" · "))).join("<br>")}</td></tr>`).join("")}</table></div>
+      <div class="panel"><h3>Document ingestion <span class="sub">files not read as plain text, or with a problem</span></h3>
+        <table class="data"><tr><th>File</th><th>Read by</th><th>Status</th><th>Access</th><th>Note</th></tr>${issues.map(r => `<tr><td>${esc(r.file)}</td><td>${esc(r.read)}</td><td>${esc(r.status || "")}</td><td>${esc(r.access || "")}</td><td class="small">${esc(r.why || (r.tracked_changes ? r.tracked_changes + " tracked change(s) ignored" : "") || (r.ignored || []).join("; "))}</td></tr>`).join("")}</table>
+        <details style="margin-top:8px"><summary class="small" style="cursor:pointer">Rules read from the documents</summary><ul class="list small">${a.rule_notes.map(n => `<li>${esc(n)}</li>`).join("")}</ul></details></div>
+      <div class="grid2">
+        <div class="panel"><h3>Assistant errors</h3>${a.assistant_errors.length ? `<table class="data"><tr><th>When</th><th>User</th><th>Question</th><th>Error</th></tr>${a.assistant_errors.map(e => `<tr><td class="small">${esc(e.at)}</td><td>${esc(e.user_id)}</td><td class="small">${esc(e.question)}</td><td class="small">${esc(e.error)}</td></tr>`).join("")}</table>` : '<div class="okbox">No errors logged.</div>'}
+          <h3 style="margin-top:14px">Usage by answer type</h3><table class="data"><tr><th>Type</th><th class="num">Questions</th><th class="num">Declined</th><th class="num">Avg ms</th></tr>${a.usage.map(u => `<tr><td>${esc(u.kind || "guardrail / status")}</td><td class="num">${u.n}</td><td class="num">${u.refused || 0}</td><td class="num">${u.ms ?? ""}</td></tr>`).join("")}</table></div>
+        <div class="panel"><h3>Negative feedback</h3>${a.negative_feedback.length ? a.negative_feedback.map(f => `<div class="section-block"><div class="lab">${esc(f.at)} · ${esc(f.user_id)}</div><div><b>Q:</b> ${esc(f.question)}</div><div class="small muted"><b>A:</b> ${esc(String(f.answer).slice(0, 240))}</div>${f.comment ? `<div class="small"><b>Comment:</b> ${esc(f.comment)}</div>` : ""}</div>`).join("") : '<div class="empty">No 👎 yet.</div>'}</div>
+      </div>
+      <div class="grid2">
+        <div class="panel"><h3>Sign-in audit <span class="sub">latest 60</span></h3><div style="max-height:360px;overflow:auto"><table class="data"><tr><th>When (UTC)</th><th>ID</th><th>Kind</th><th>Result</th></tr>${a.login_audit.map(l => `<tr><td class="small">${esc(l.at)}</td><td>${esc(l.identifier)}</td><td>${esc(l.kind)}</td><td>${l.ok ? '<span class="tag ok">ok</span>' : `<span class="tag bad">${esc(l.reason || "failed")}</span>`}</td></tr>`).join("")}</table></div></div>
+        <div class="panel"><h3>Customers who registered online <span class="sub">${a.registered.length}</span></h3><div style="max-height:360px;overflow:auto"><table class="data"><tr><th>ID</th><th>Name</th><th>City</th><th>Contact</th><th>Since</th></tr>${a.registered.map(u => `<tr><td>${esc(u.customer_id)}</td><td>${esc(u.full_name)}</td><td>${esc(u.city || "")}</td><td class="small">${esc(u.phone)}<br>${esc(u.email)}</td><td class="small">${esc(u.created_at)}</td></tr>`).join("")}</table></div></div>
+      </div>`;
+    let action = "block";
+    $("accessForm").querySelectorAll("[data-action]").forEach(b => b.onclick = () => { action = b.dataset.action; });
+    $("accessForm").onsubmit = async e => {
+      e.preventDefault();
+      const fd = Object.fromEntries(new FormData(e.target));
+      if (action === "block" && !confirm(`Block access for ${fd.user_id.toUpperCase()}? Their open sessions end at once.`)) return;
+      try {
+        const r = await api("/api/admin/access", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...fd, action }) });
+        $("blocks").innerHTML = blocksTable(r.blocks); toast(action === "block" ? "Access blocked." : "Access restored.", 2500); e.target.reset();
+      } catch (err) { toast(err.message); }
+    };
+  },
+};
+
+function claimsTable(items) {
+  if (!items.length) return '<div class="empty">Nothing here.</div>';
+  return `<div style="overflow-x:auto"><table class="data"><tr><th>Claim</th>${isStaff() ? "<th>Policyholder</th>" : ""}<th>Car</th><th>Cause</th><th>City</th><th>Loss</th><th>Status</th><th class="num">Estimate</th><th class="num">Payable</th><th>Updated</th></tr>${
+    items.map(c => `<tr class="row" data-claim="${esc(c.claim_no)}" tabindex="0"><td><b>${esc(c.claim_no)}</b>${c.fraud_flag ? ' <span class="flag">⚑</span>' : ""}<div class="small muted">${esc(c.policy_no)}</div></td>${isStaff() ? `<td>${esc(c.full_name)}<div class="small muted">${esc(c.customer_id || "")}</div></td>` : ""}<td>${esc(c.make)} ${esc(c.model)}</td><td>${esc(humanCause(c.cause))}</td><td>${esc(c.loss_city)}</td><td>${esc(fmtDate(c.loss_date))}</td><td>${statusChip(c.status)}</td><td class="num">${inr(c.estimate_amount)}</td><td class="num">${c.payable_amount ? inr(c.payable_amount) : "—"}</td><td>${esc(fmtDate(c.last_updated))}</td></tr>`).join("")}</table></div>`;
+}
+function blocksTable(list) {
+  return list.length ? `<table class="data"><tr><th>ID</th><th>Reason</th><th>By</th><th>Since (UTC)</th></tr>${list.map(b => `<tr><td><b>${esc(b.user_id)}</b></td><td>${esc(b.reason || "")}</td><td>${esc(b.blocked_by)}</td><td class="small">${esc(b.at)}</td></tr>`).join("")}</table>` : '<div class="empty">No one is blocked.</div>';
+}
+function docTags(d) {
+  const t = [];
+  if (d.status === "unreadable" || d.read === "failed") t.push('<span class="tag bad">unreadable</span>');
+  else if (d.status === "proposal") t.push('<span class="tag warn">under review · no effect</span>');
+  else if (d.status === "withdrawn" || d.status === "lapsed") t.push(`<span class="tag warn">${esc(d.status)}</span>`);
+  if (d.read && d.read !== "text" && d.read !== "failed") t.push(`<span class="tag info">${esc(String(d.read).replace(/^vision:.*/, "vision AI"))}</span>`);
+  if (d.access === "claims_manager") t.push('<span class="tag lock">🔒 managers only</span>');
+  if (d.tracked_changes) t.push(`<span class="tag warn">${d.tracked_changes} tracked change ignored</span>`);
+  return t.join("");
+}
+function monthLabel(m) { const [y, mo] = String(m).split("-"); return new Date(+y, +mo - 1, 1).toLocaleDateString("en-IN", { month: "short", year: "2-digit" }); }
+
+/* Charts: one series each, so one hue and no legend; hover tooltip on every column; a table view for screen readers and print. */
+function chartPanel(title, sub, rows, fmt, kHead, vHead) {
+  const W = 560, H = 220, L = 46, B = 26, T = 10, max = Math.max(1, ...rows.map(r => r.v));
+  const step = niceStep(max), top = Math.ceil(max / step) * step, bw = (W - L) / Math.max(rows.length, 1);
+  const y = v => T + (H - T - B) * (1 - v / top);
+  let svg = "";
+  for (let g = 0; g <= top; g += step) svg += `<line class="grid" x1="${L}" x2="${W}" y1="${y(g)}" y2="${y(g)}"/><text class="axis" x="${L - 6}" y="${y(g) + 4}" text-anchor="end">${esc(short(g))}</text>`;
+  rows.forEach((r, i) => {
+    const x = L + i * bw, w = Math.max(2, Math.min(28, bw - 8)), cx = x + bw / 2, yy = y(r.v), hh = H - B - yy;
+    svg += `<g class="col" data-tip="${esc(r.label)}: ${esc(fmt(r.v))}"><rect class="hitbox" x="${x}" y="${T}" width="${bw}" height="${H - T - B}"/>`
+         + `<path class="bar" d="${roundTop(cx - w / 2, yy, w, hh)}"/></g>`
+         + (rows.length <= 12 || i % 2 === 0 ? `<text class="axis" x="${cx}" y="${H - 8}" text-anchor="middle">${esc(r.label)}</text>` : "");
+  });
+  svg += `<line class="base" x1="${L}" x2="${W}" y1="${H - B}" y2="${H - B}"/>`;
+  return `<h3>${esc(title)} <span class="sub">${esc(sub)}</span><button class="btn viewtoggle" data-toggle>Table</button></h3>
+    <div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">${svg}</svg></div>
+    <div class="tableview" hidden>${simpleTable(rows, fmt, kHead, vHead)}</div>`;
+}
+function hbarPanel(title, rows, kHead) {
+  const W = 360, row = 26, L = 92, R = 44, H = rows.length * row + 4, max = Math.max(1, ...rows.map(r => r.v));
+  let svg = "";
+  rows.forEach((r, i) => {
+    const y = i * row + 4, w = Math.max(2, (W - L - R) * r.v / max);
+    svg += `<g class="col" data-tip="${esc(r.label)}: ${r.v.toLocaleString("en-IN")}"><rect class="hitbox" x="0" y="${y}" width="${W}" height="${row}"/>`
+         + `<path class="bar" d="${roundRight(L, y + 6, w, row - 12)}"/></g>`
+         + `<text class="axis" x="${L - 8}" y="${y + row / 2 + 4}" text-anchor="end">${esc(r.label)}</text>`
+         + `<text class="lbl" x="${L + w + 6}" y="${y + row / 2 + 4}">${r.v.toLocaleString("en-IN")}</text>`;
+  });
+  return `<h3>${esc(title)}<button class="btn viewtoggle" data-toggle>Table</button></h3><div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">${svg}<line class="base" x1="${L}" x2="${L}" y1="0" y2="${H}"/></svg></div>
+    <div class="tableview" hidden>${simpleTable(rows, v => v.toLocaleString("en-IN"), kHead, "Claims")}</div>`;
+}
+const simpleTable = (rows, fmt, k, v) => `<table class="data"><tr><th>${esc(k)}</th><th class="num">${esc(v)}</th></tr>${rows.map(r => `<tr><td>${esc(r.label)}</td><td class="num">${esc(fmt(r.v))}</td></tr>`).join("")}</table>`;
+function niceStep(max) { const raw = max / 4, p = Math.pow(10, Math.floor(Math.log10(raw))); return [1, 2, 2.5, 5, 10].map(m => m * p).find(s => s >= raw) || p * 10; }
+function short(v) { return v >= 1e7 ? (v / 1e7).toFixed(1).replace(/\.0$/, "") + " Cr" : v >= 1e5 ? (v / 1e5).toFixed(1).replace(/\.0$/, "") + " L" : v >= 1e3 ? (v / 1e3).toFixed(0) + "k" : String(v); }
+function roundTop(x, y, w, h) { const r = Math.min(4, w / 2, h); return h <= 0 ? "" : `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; }
+function roundRight(x, y, w, h) { const r = Math.min(4, h / 2, w); return `M${x},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h - r}Q${x + w},${y + h} ${x + w - r},${y + h}H${x}Z`; }
+function wireCharts() {
+  document.querySelectorAll(".chart").forEach(ch => {
+    const tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; ch.appendChild(tip);
+    ch.addEventListener("mousemove", e => {
+      const g = e.target.closest("g.col"); if (!g) { tip.hidden = true; return; }
+      const box = ch.getBoundingClientRect(); tip.textContent = g.dataset.tip; tip.hidden = false;
+      tip.style.left = (e.clientX - box.left) + "px"; tip.style.top = (e.clientY - box.top) + "px";
+    });
+    ch.addEventListener("mouseleave", () => { tip.hidden = true; });
+  });
+}
+
+// One click handler for everything on the pages: navigation, claims, documents, citations, ask-in-chat buttons, table toggles.
+$("page").addEventListener("click", e => {
+  const t = e.target.closest("[data-go],[data-claim],[data-doc],[data-cite],[data-ask],[data-filter],[data-toggle]"); if (!t) return;
+  if (t.dataset.go) Nav.go(t.dataset.go);
+  else if (t.dataset.claim) Nav.go("claims", encodeURIComponent(t.dataset.claim));
+  else if (t.dataset.doc) Docs.open(t.dataset.doc);
+  else if (t.dataset.cite) Docs.openCite(t.dataset.cite);
+  else if (t.dataset.ask) askInChat(t.dataset.ask);
+  else if (t.dataset.filter) { Object.assign(Pages.claimFilters, { status: t.dataset.filter, page: 1 }); Nav.go("claims"); }
+  else if (t.hasAttribute("data-toggle")) { const p = t.closest(".panel"); const tv = p.querySelector(".tableview"), ch = p.querySelector(".chart"); tv.hidden = !tv.hidden; ch.hidden = !tv.hidden; t.textContent = tv.hidden ? "Table" : "Chart"; }
+});
+$("page").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("tr.row")) e.target.click(); });
+
+/* ---------------- Document drawer: the extracted text with the cited clause highlighted, and the original file ---------------- */
+const Docs = {
+  url: null,
+  close() { $("drawer").hidden = true; if (this.url) { URL.revokeObjectURL(this.url); this.url = null; } $("drawerBody").innerHTML = ""; },
+  async openCite(cite) {
+    const [file, ...rest] = String(cite).split(",");
+    const label = rest.join(",").trim();
+    let docs;
+    try { docs = await api("/api/documents"); } catch (e) { toast(e.message); return; }
+    const d = docs.items.find(x => x.name === file.trim());
+    if (!d) { toast("That document isn't available to you."); return; }
+    this.open(d.path, label);
+  },
+  async open(path, label) {
+    $("drawer").hidden = false; $("drawerTitle").textContent = path.split("/").pop(); $("drawerBody").innerHTML = loadingHTML;
+    let d;
+    try { d = await api("/api/documents/text?path=" + encodeURIComponent(path)); }
+    catch (e) { $("drawerBody").innerHTML = errorHTML(e.message); return; }
+    const canOriginal = /\.(pdf|png|jpe?g)$/i.test(path) && !(path.includes("18_Customer_Letters") && !isManager());
+    $("drawerBody").innerHTML = `<div class="filters"><span class="tag info">read by ${esc(d.read)}</span>${d.status && d.status !== "in_force" ? `<span class="tag warn">${esc(d.status)}</span>` : ""}${d.why ? `<span class="small muted">${esc(d.why)}</span>` : ""}
+        ${canOriginal ? '<button class="btn" id="showOriginal" style="margin-left:auto">Show original</button>' : ""}</div>
+      <div id="original"></div>
+      ${d.sections.map(s => `<div class="section-block ${label && s.label === label ? "focus" : ""}" ${label && s.label === label ? 'id="focusSec"' : ""}>${s.label ? `<div class="lab">${esc(s.label)}</div>` : ""}<pre class="text">${esc(s.text)}</pre></div>`).join("") || '<div class="empty">No text could be read from this file.</div>'}`;
+    const f = $("focusSec"); if (f) f.scrollIntoView({ block: "center" });
+    if ($("showOriginal")) $("showOriginal").onclick = () => this.original(path);
+  },
+  async original(path) {
+    $("original").innerHTML = loadingHTML;
+    try {
+      const res = await fetch("/api/documents/file?path=" + encodeURIComponent(path), { headers: authHeaders() });
+      if (res.status === 401) { sessionEnded(); return; }
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `HTTP ${res.status}`);
+      if (this.url) URL.revokeObjectURL(this.url);
+      this.url = URL.createObjectURL(await res.blob());
+      $("original").innerHTML = /\.pdf$/i.test(path) ? `<iframe class="preview-frame" src="${this.url}" title="Original document"></iframe>` : `<img class="preview-img" src="${this.url}" alt="Original image">`;
+    } catch (e) { $("original").innerHTML = `<div class="warnbox">${esc(e.message)}</div>`; }
+  },
+};
+$("drawerClose").onclick = () => Docs.close();
+$("drawer").addEventListener("click", e => { if (e.target === $("drawer")) Docs.close(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("drawer").hidden) { e.stopImmediatePropagation(); Docs.close(); } }, true);
+
+/* ---------------- Conversation history (saved on the server for signed-in users) ---------------- */
+async function loadHistory() {
+  if (!S.user) return;
+  try {
+    const r = await api("/api/history?limit=12");
+    $("history").innerHTML = r.items.length ? r.items.map(h => `<button type="button" class="hist" data-q="${esc(h.question)}" title="${esc(h.question)} · ${esc(h.at)} UTC">${h.refused ? "⛔ " : ""}${esc(h.question)}</button>`).join("")
+      + `<button type="button" class="btn-ghost" id="clearHistory" style="margin-top:6px">Clear history</button>` : '<div class="empty">Your questions will appear here.</div>';
+  } catch { /* history is a convenience; the chat works without it */ }
+}
+$("history").addEventListener("click", async e => {
+  if (e.target.id === "clearHistory") {
+    if (!confirm("Delete your saved questions and answers?")) return;
+    try { await api("/api/history", { method: "DELETE" }); loadHistory(); } catch (err) { toast(err.message); }
+    return;
+  }
+  const b = e.target.closest("[data-q]"); if (!b) return;
+  if (S.busy) { toast("Wait for the current answer, or press Stop first."); return; }
+  $("q").value = b.dataset.q; UI.autosize(); $("q").focus();
+});
+
+/* ---------------- Sign out after inactivity (the server also ends idle sessions) ---------------- */
+const Idle = {
+  LIMIT: 25 * 60 * 1000, WARN: 60, timer: null, countdown: null, last: Date.now(),
+  start() { this.stop(); this.last = Date.now(); this.timer = setInterval(() => this.check(), 5000); ["pointerdown", "keydown", "wheel", "touchstart"].forEach(ev => document.addEventListener(ev, this.bump, { passive: true })); },
+  stop() { clearInterval(this.timer); clearInterval(this.countdown); this.timer = this.countdown = null; $("idleModal").hidden = true; ["pointerdown", "keydown", "wheel", "touchstart"].forEach(ev => document.removeEventListener(ev, this.bump)); },
+  bump() { if ($("idleModal").hidden) Idle.last = Date.now(); },
+  check() {
+    if (S.busy || Voice.state !== "idle" || Speech.active) { this.last = Date.now(); return; }   // answering, recording or speaking counts as use
+    if (Date.now() - this.last < this.LIMIT || !$("idleModal").hidden) return;
+    let left = this.WARN; $("idleLeft").textContent = left; $("idleModal").hidden = false; $("idleStay").focus();
+    this.countdown = setInterval(() => { left--; $("idleLeft").textContent = left; if (left <= 0) { this.stop(); signOut("You were signed out after 25 minutes without activity."); } }, 1000);
+  },
+};
+$("idleStay").onclick = async () => {
+  clearInterval(Idle.countdown); $("idleModal").hidden = true; Idle.last = Date.now();
+  try { await api("/auth/me"); } catch { /* sessionEnded already ran */ }
+};
+$("lang").onchange = () => toast({ en: "Answers will be in English.", hi: "उत्तर हिन्दी में होंगे।", mr: "उत्तरे मराठीत असतील." }[$("lang").value], 2500);
+
+
+/* ---------------- Service status ---------------- */
+async function checkHealth() {
+  try {
+    const res = await fetch("/health", { cache: "no-store" });
+    const h = await res.json();
+    const ready = (h.models || []).some(m => m.key_set && !/localhost|host\.docker/.test(m.base_url));
+    $("dot").className = "dot " + (ready ? (h.voice_input ? "ok" : "warn") : "bad");
+    $("statusText").textContent = !ready ? "Online · no model key set" : `Online · ${h.chunks_indexed} passages indexed${h.voice_input ? "" : " · voice off"}`;
+    $("status").title = h.voice_input ? "Answers and voice input are available" : "Voice input needs GROQ_API_KEY on the server";
+  } catch { $("dot").className = "dot bad"; $("statusText").textContent = "Offline"; $("status").title = "The assistant cannot be reached"; }
+}
+
+/* ---------------- Start: resume a session in this tab, or show sign-in ---------------- */
+(async function start() {
+  checkHealth(); setInterval(checkHealth, 30000);
+  UI.refresh();
+  if (!S.token) { showLogin(); return; }
+  try {
+    const res = await fetch("/auth/me", { headers: authHeaders(), cache: "no-store" });
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    signedIn({ token: S.token, user: data.user });
+  } catch { S.token = ""; sessionStorage.removeItem(TOKEN_KEY); showLogin("Your session has ended. Please sign in again."); }
+})();
+</script>
+</body>
+</html>
