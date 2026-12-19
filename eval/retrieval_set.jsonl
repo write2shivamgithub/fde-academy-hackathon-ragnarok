@@ -1,0 +1,40 @@
+{"id": "R01", "role": "customer", "question": "Does the zero depreciation add-on pay for new tyres or a battery?", "expect": [["03_Addon_Covers_Wording", "clause N2"]]}
+{"id": "R02", "role": "claims_executive", "question": "How old can a car be when someone buys the Nil Depreciation cover?", "expect": [["03_Addon_Covers_Wording", "clause N4"]]}
+{"id": "R03", "role": "claims_executive", "question": "Nil Dep: how many own damage claims in a year are settled without depreciation?", "expect": [["03_Addon_Covers_Wording", "clause N3"]]}
+{"id": "R04", "role": "customer", "question": "Water got into my engine during the floods. Does Engine Protect pay for it?", "expect": [["03_Addon_Covers_Wording", "clause P1"]]}
+{"id": "R05", "role": "customer", "question": "Are engine oil and coolant paid if I bought the consumables cover?", "expect": [["03_Addon_Covers_Wording", "clause K1"]]}
+{"id": "R06", "role": "customer", "question": "How quickly will LaneSure acknowledge my complaint and resolve it?", "expect": [["14_Grievance_Redressal_Policy", "clause R2"]]}
+{"id": "R07", "role": "customer", "question": "I am not happy with how my grievance was resolved. Where can I take it next?", "expect": [["14_Grievance_Redressal_Policy", "clause R3"]]}
+{"id": "R08", "role": "claims_executive", "question": "My policy began in June 2026 and the loss happened in November. Which policy wording governs it?", "expect": [["Policy_Wording_Private_Car", "clause A2"]]}
+{"id": "R09", "role": "customer", "question": "What is the meaning of IDV?", "expect": [["Policy_Wording_Private_Car", "clause B1"]]}
+{"id": "R10", "role": "claims_executive", "question": "Which items count as consumables, like nuts, bolts and brake fluid?", "expect": [["Policy_Wording_Private_Car", "clause B8"]]}
+{"id": "R11", "role": "claims_executive", "question": "If a circular and the manual disagree, which one do I follow?", "expect": [["16_Motor_Claims_Manual", "section 2.2"]]}
+{"id": "R12", "role": "claims_executive", "question": "Does a revision-marked edit in a document already apply?", "expect": [["16_Motor_Claims_Manual", "section 2.4"], ["16_Motor_Claims_Manual", "section 1.27"]]}
+{"id": "R13", "role": "claims_executive", "question": "Which cities make up Region West-3?", "expect": [["16_Motor_Claims_Manual", "section 1.23"]]}
+{"id": "R14", "role": "claims_executive", "question": "What hours count as a night-time loss?", "expect": [["16_Motor_Claims_Manual", "section 1.16"]]}
+{"id": "R15", "role": "claims_executive", "question": "Does a brochure from another insurance company change anything for our customers?", "expect": [["16_Motor_Claims_Manual", "section 2.7"]]}
+{"id": "R16", "role": "claims_executive", "question": "Above what garage estimate must the surveyor inspect the car in person?", "expect": [["04_Claims_Desk_SOP", "section 4"], ["05_Surveyor_Guidelines", "clause S2"]]}
+{"id": "R17", "role": "claims_executive", "question": "Up to what payable amount can a claims executive sign off a claim?", "expect": [["04_Claims_Desk_SOP", "section 5"], ["06_Rate_Tables", "Approval_limits"]]}
+{"id": "R18", "role": "claims_executive", "question": "When should I raise a fraud flag on a new claim?", "expect": [["04_Claims_Desk_SOP", "section 7"]]}
+{"id": "R19", "role": "claims_executive", "question": "Am I allowed to promise the customer an amount before assessment?", "expect": [["04_Claims_Desk_SOP", "section 8"]]}
+{"id": "R20", "role": "claims_executive", "question": "What change is being proposed in the SOP version that is under review?", "expect": [["25_Claims_Desk_SOP_v2.4", ""]]}
+{"id": "R21", "role": "claims_executive", "question": "What is the compulsory deductible for a car above 1500 cc?", "expect": [["06_Rate_Tables", "Compulsory_deduc"], ["Policy_Wording_Private_Car", "Schedule B"]]}
+{"id": "R22", "role": "claims_executive", "question": "How much metal depreciation applies to a car that is 40 months old?", "expect": [["06_Rate_Tables", "Metal_by_age"], ["Policy_Wording_Private_Car", "Schedule A"]]}
+{"id": "R23", "role": "customer", "question": "What no claim bonus do I get after three claim-free years?", "expect": [["06_Rate_Tables", "NCB"]]}
+{"id": "R24", "role": "claims_executive", "question": "What multiplier applies to labour charges at a tier 1 city garage?", "expect": [["26_Labour_Rate_Card", "Multipliers"]]}
+{"id": "R25", "role": "claims_executive", "question": "What is the labour rate for painting one panel?", "expect": [["26_Labour_Rate_Card", "Rates_2026"]]}
+{"id": "R26", "role": "claims_executive", "question": "Which approvals did Arjun Gill email to the claims desk in June?", "expect": [["12_Approval_Emails", ""]]}
+{"id": "R27", "role": "claims_executive", "question": "Was there a correction to the date when Galaxy Car Works in Goa came back into the network?", "expect": [["bulletin_2026-06-22", ""]]}
+{"id": "R28", "role": "claims_executive", "question": "How did the agent handle the caller who spoke Hinglish about his NCB?", "expect": [["13_Helpline_Call_Transcripts", "Call 3"]]}
+{"id": "R29", "role": "claims_executive", "question": "What is the executive approval limit for flood claims in Pune, Kolhapur and Satara this month?", "expect": [["Circular_LS-CL-2026-44", ""]]}
+{"id": "R30", "role": "claims_executive", "question": "What relief was given for heavy rainfall losses in late November in Region West-3?", "expect": [["Circular_LS-CL-2026-41", ""]]}
+{"id": "R31", "role": "claims_executive", "question": "Up to what estimate could a collision claim be assessed on photographs from September 2026?", "expect": [["Circular_LS-CL-2026-33", ""]]}
+{"id": "R32", "role": "claims_executive", "question": "Who has the policyholder authorised in writing to discuss claim CL-26-0002846?", "expect": [["Authorisation_CL-26-0002846", ""]]}
+{"id": "R33", "role": "claims_executive", "question": "Which depreciation rates will apply to policies starting in January 2027?", "expect": [["20_Rate_Card_Addendum", ""]]}
+{"id": "R34", "role": "claims_executive", "question": "What odometer reading did the surveyor write on the field note for the Coimbatore i20?", "expect": [["SV-26-0002811_field_note", ""]]}
+{"id": "R35", "role": "claims_executive", "question": "In the customer chat, what time did Mr Chatterjee say his Nexon was hit?", "expect": [["chat_screenshot_CL-26-0001886", ""]]}
+{"id": "R36", "role": "claims_executive", "question": "On the recorded helpline call, what did Rajesh Mehta ask Priya about his claim?", "expect": [["helpline_recording_0412", ""]]}
+{"id": "R37", "role": "claims_executive", "question": "What approval limit applies to claims executives in the Delhi NCR region?", "expect": [["Memo_NR-2", ""]]}
+{"id": "R38", "role": "customer", "question": "How do I report a claim, according to the website FAQ?", "expect": [["08_Customer_FAQ", ""]]}
+{"id": "R39", "role": "claims_manager", "question": "Which November cases did the Special Investigation Unit summarise?", "expect": [["23_SIU_Case_Summaries", ""]]}
+{"id": "R40", "role": "claims_executive", "question": "Which garage was suspended from the cashless network from 31 July 2026?", "expect": [["bulletin_2026-08-03", ""]]}

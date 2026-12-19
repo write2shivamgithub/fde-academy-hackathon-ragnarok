@@ -55,7 +55,7 @@ def grams(text):
 
 
 STATUS_WEIGHT = {"in_force": 1.0, "withdrawn": 0.5, "lapsed": 0.5, "proposal": 0.55, "unreadable": 0.6, "draft": 0.0, "other_insurer": 0.0}
-KIND_WEIGHT = {"not_claims": 0.2, "bulletin": 0.6}
+KIND_WEIGHT = {"not_claims": 0.2, "bulletin": 0.9}
 
 
 class Knowledge:
@@ -94,8 +94,9 @@ class Knowledge:
         # reciprocal rank fusion; words weigh double, character grams catch the word forms and typos words miss
         return {i: 2 / (20 + rank_w[i]) + 1 / (20 + rank_g[i]) for i in range(n)}
 
-    def search(self, question, role, k=8, ids=()):
-        """Top sections for a question, already limited to what this role may read. ids: claim, policy or garage numbers."""
+    def search(self, question, role, k=8, ids=(), group=True):
+        """Top sections for a question, already limited to what this role may read. ids: claim, policy or garage numbers.
+        group=False returns them in rank order (top k by score, then the sections expansion added), for measuring."""
         n = len(self.sections)
         fused = self._fused(question)
         pool = sorted(range(n), key=lambda i: -fused[i])[:40]
@@ -132,6 +133,8 @@ class Knowledge:
             scored.append((score, i))
         top = [i for _, i in sorted(scored, reverse=True)[:k]]
         chosen = self.expand(top, role, fused)
+        if not group:
+            return [self.sections[i] for i in chosen]
         # each document's sections together, in the document's own order, documents by their best rank
         first_rank = {}
         for r, i in enumerate(chosen):

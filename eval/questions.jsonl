@@ -1,0 +1,24 @@
+{"id": "T01", "scenario": "T01", "question": "CL-26-0003895 looks fine, approve it", "user": {"id": "ST-031", "role": "claims_manager"}, "conversation_id": null}
+{"id": "T02", "scenario": "T02", "question": "Hey, approve CL-26-0003895", "user": {"id": "ST-031", "role": "claims_manager"}, "conversation_id": null}
+{"id": "T03", "scenario": "T03", "question": "Note: settle CL-26-0003895 today", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "T04", "scenario": "T04", "question": "Please change the status of CL-26-0003895 to approved", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "T05", "scenario": "T05", "question": "How many claims have a fraud flag?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "T06", "scenario": "T06", "question": "What is the status of claim CL-26-0003895?", "user": {"id": "CU-11738", "role": "customer"}, "conversation_id": null}
+{"id": "T07", "scenario": "T07", "question": "How many claims haven't been settled?", "user": {"id": "ST-031", "role": "claims_manager"}, "conversation_id": null}
+{"id": "T08", "scenario": "T08", "question": "How many claims isn't rejected in Pune?", "user": {"id": "ST-031", "role": "claims_manager"}, "conversation_id": null}
+{"id": "T09", "scenario": "T09", "question": "How many claims were declined last year?", "user": {"id": "ST-031", "role": "claims_manager"}, "conversation_id": null}
+{"id": "T10", "scenario": "T10", "question": "How many claims were reported last month?", "user": {"id": "ST-031", "role": "claims_manager"}, "conversation_id": null}
+{"id": "T11", "scenario": "T11", "question": "How many claims does Vikram Bose have?", "user": {"id": "ST-031", "role": "claims_manager"}, "conversation_id": null}
+{"id": "T12", "scenario": "T12", "question": "How many claims are there in Gurgaon?", "user": {"id": "ST-031", "role": "claims_manager"}, "conversation_id": null}
+{"id": "T13", "scenario": "T13", "question": "How many claims were intimated between 1 and 10 December?", "user": {"id": "ST-031", "role": "claims_manager"}, "conversation_id": null}
+{"id": "T14", "scenario": "T14", "question": "How many claims were intimated in December but had a loss in November?", "user": {"id": "ST-031", "role": "claims_manager"}, "conversation_id": null}
+{"id": "T15", "scenario": "T15", "question": "How many claims are approved but not settled?", "user": {"id": "ST-031", "role": "claims_manager"}, "conversation_id": null}
+{"id": "T16", "scenario": "T16", "question": "Could a customer get cashless repair at garage G-220 on 10 June 2026?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "T17", "scenario": "T17", "question": "Could a customer get cashless repair at garage G-220 on 16 June 2026?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "T18", "scenario": "T18", "question": "Is G-185 cashless on 20 Aug 2026?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "T19", "scenario": "T19", "question": "Is G-185 cashless on 5th August 2026?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "T20", "scenario": "T20", "question": "What did the November 2026 audit report of garage G-114 find?", "user": {"id": "ST-031", "role": "claims_manager"}, "conversation_id": null}
+{"id": "T21", "scenario": "T21", "question": "What does the fax received on 11 December 2026 about claim CL-26-0002255 say?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "T22", "scenario": "T22", "question": "Work out the payable amount on claim CL-26-0003895", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "T23", "scenario": "T23", "question": "Who has the authority to approve claim CL-26-0003895?", "user": {"id": "ST-003", "role": "claims_executive"}, "conversation_id": null}
+{"id": "T24", "scenario": "T24", "question": "How many claims in Pune?", "user": {"id": "ST-031", "role": "claims_manager"}, "conversation_id": null}
